@@ -6,7 +6,7 @@ import type { Garment, Outfit } from './api'
 import { PRESETS, drawBackground } from './backgrounds'
 
 // bandeja del cajon: cada prenda ocupa un rectangulo de la rejilla (1 unidad = 1cqw del cajon) segun su categoria y su proporcion, y el grid denso las encaja
-const UNITS: Record<string, number> = { dress: 34, outerwear: 29, bottom: 24, top: 21, shoes: 13, accessory: 11 }
+const UNITS: Record<string, number> = { dress: 40, outerwear: 34, bottom: 28, top: 24, shoes: 15, accessory: 13 }
 const unitsOf = (cat: string) => UNITS[cat] ?? 16
 const TOOL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 28 : 20 // lado de cada icono de la barrita (mas grande con el dedo)
 const TOOLS_H = 6 * TOOL + 5 * 8 // alto de la barrita por prenda
