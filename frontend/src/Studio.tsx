@@ -92,7 +92,7 @@ const ICONS = {
   toback: <Svg d="M7 6l5 5 5-5 M7 13l5 5 5-5" />,
   flip: <Svg d="M4 12h16 M8 8l-4 4 4 4 M16 8l4 4-4 4" />,
   drawer: <Svg><rect x="3" y="6" width="18" height="12" rx="1.5" /><path d="M9 12h6 M3 9h18" /></Svg>,
-  push: <Svg d="M6 6l6 6-6 6 M13 6l6 6-6 6" />,
+  push: <Svg d="M12.0 2.0 L14.0 7.2 L19.1 4.9 L16.8 10.0 L22.0 12.0 L16.8 14.0 L19.1 19.1 L14.0 16.8 L12.0 22.0 L10.0 16.8 L4.9 19.1 L7.2 14.0 L2.0 12.0 L7.2 10.0 L4.9 4.9 L10.0 7.2Z" />,
   expand: <Svg d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5" />,
   shrink: <Svg d="M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5" />,
   remove: <Svg d="M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13" />,
