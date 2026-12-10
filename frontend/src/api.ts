@@ -10,6 +10,23 @@ export interface Suggestion { garment_ids: number[]; reasoning: string }
 const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? ''
 export const uploadUrl = (image: string) => `${BASE}/uploads/${image}`
 
+// El plan gratuito de Render duerme la API: la primera peticion puede tardar ~1 min.
+// Si una peticion pasa de SLOW_MS, avisamos a la interfaz hasta que termine.
+const SLOW_MS = 3000
+let pending = 0
+let waking = false
+const listeners = new Set<(w: boolean) => void>()
+export const onWaking = (fn: (w: boolean) => void) => { listeners.add(fn); return () => { listeners.delete(fn) } }
+function setWaking(w: boolean) { if (w !== waking) { waking = w; listeners.forEach((f) => f(w)) } }
+async function tracked<T>(p: () => Promise<T>): Promise<T> {
+  pending++
+  const timer = setTimeout(() => setWaking(true), SLOW_MS)
+  try { return await p() } finally {
+    clearTimeout(timer)
+    if (--pending === 0) setWaking(false)
+  }
+}
+
 let token = localStorage.getItem('oo-token') ?? ''
 export const isLoggedIn = () => token !== ''
 export function logout() { token = ''; localStorage.removeItem('oo-token') }
@@ -17,7 +34,7 @@ export function logout() { token = ''; localStorage.removeItem('oo-token') }
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  const res = await fetch(`${BASE}/api${path}`, { ...init, headers })
+  const res = await tracked(() => fetch(`${BASE}/api${path}`, { ...init, headers }))
   if (res.status === 401 && token) logout()
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
@@ -32,7 +49,7 @@ async function storeToken(r: { access_token: string }) { token = r.access_token;
 export const login = async (username: string, password: string) =>
   storeToken(await call('/auth/login', { method: 'POST', body: new URLSearchParams({ username, password }) }))
 export const demoLogin = async () => storeToken(await call('/auth/demo', { method: 'POST' }))
-export const demoAvailable = () => fetch(`${BASE}/api/health`).then((r) => r.json()).then((d) => d.demo === true).catch(() => false)
+export const demoAvailable = () => tracked(() => fetch(`${BASE}/api/health`)).then((r) => r.json()).then((d) => d.demo === true).catch(() => false)
 export const register = (username: string, email: string, password: string) => call('/auth/register', json('POST', { username, email, password }))
 
 export const getGarments = () => call<Garment[]>('/garments')
