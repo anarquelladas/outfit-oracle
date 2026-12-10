@@ -6,11 +6,12 @@ import type { Garment, Outfit } from './api'
 import { PRESETS, drawBackground } from './backgrounds'
 
 // bandeja del cajon: cada prenda ocupa un rectangulo de la rejilla (1 unidad = 1cqw del cajon) segun su categoria y su proporcion, y el grid denso las encaja
-const UNITS: Record<string, number> = { dress: 40, outerwear: 34, bottom: 28, top: 24, shoes: 15, accessory: 13 }
+const UNITS: Record<string, number> = { dress: 45, outerwear: 38, bottom: 31, top: 27, shoes: 17, accessory: 15 }
 const unitsOf = (cat: string) => UNITS[cat] ?? 16
 const TOOL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 28 : 20 // lado de cada icono de la barrita (mas grande con el dedo)
 const TOOLS_H = 6 * TOOL + 5 * 8 // alto de la barrita por prenda
-const S = 720 // el collage se dibuja siempre en 720x720; se escala a la pantalla
+const S = 720 // el collage se dibuja siempre en 720x1002 (la forma de la abertura del armario); se escala a la pantalla
+const SH = 1002
 const BASE = 330 // lado mayor de una prenda recien puesta
 
 interface Item { uid: number; garment_id: number; x: number; y: number; scale: number; rotation: number; flip_x: boolean }
@@ -185,13 +186,13 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     setBg(editing.layout.background); setName(editing.name); setTags(editing.tags.join(', ')); setSel(null)
   }, [editing])
 
-  const canvas = useMemo(() => drawBackground(bg.kind, bg.value, S, S), [bg])
+  const canvas = useMemo(() => drawBackground(bg.kind, bg.value, S, SH), [bg])
   const thumbs = useMemo(() => PRESETS.map((p) => ({ ...p, url: drawBackground('preset', p.id, 64, 64).toDataURL() })), [])
 
   const patch = useCallback((id: number, p: Partial<Item>) => setItems((a) => a.map((i) => (i.uid === id ? { ...i, ...p } : i))), [])
   const add = (g: Garment, at?: [number, number]) => {
     const n = uid.current++
-    setItems((a) => [...a, { uid: n, garment_id: g.id, x: at?.[0] ?? S / 2 + (Math.random() - 0.5) * 120, y: at?.[1] ?? S / 2 + (Math.random() - 0.5) * 120, scale: startScale(g), rotation: 0, flip_x: false }])
+    setItems((a) => [...a, { uid: n, garment_id: g.id, x: at?.[0] ?? S / 2 + (Math.random() - 0.5) * 120, y: at?.[1] ?? SH / 2 + (Math.random() - 0.5) * 120, scale: startScale(g), rotation: 0, flip_x: false }])
     setSel(n)
   }
   const remove = useCallback(() => { setItems((a) => a.filter((i) => i.uid !== sel)); setSel(null) }, [sel])
@@ -259,7 +260,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     if (!rect) { setToolsPos(null); return }
     setToolsPos({
       left: rect.x + rect.width + 26 + TOOL > size ? Math.max(4, rect.x - 26 - TOOL) : rect.x + rect.width + 26,
-      top: Math.min(Math.max(4, rect.y + rect.height / 2 - TOOLS_H / 2), Math.max(4, size - TOOLS_H - 4)),
+      top: Math.min(Math.max(4, rect.y + rect.height / 2 - TOOLS_H / 2), Math.max(4, size * SH / S - TOOLS_H - 4)),
     })
   }, [sel, items, size, tick])
   return (
@@ -267,10 +268,10 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
       <div className="stage-col">
         <div className="wardrobe">
           <div className="stage-slot">
-            <div ref={wrap} className="stage-wrap" style={{ height: size }} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-              <Stage ref={stage} width={size} height={size} scaleX={size / S} scaleY={size / S} onMouseDown={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }} onTouchStart={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }}>
+            <div ref={wrap} className="stage-wrap" style={{ height: size * SH / S }} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+              <Stage ref={stage} width={size} height={size * SH / S} scaleX={size / S} scaleY={size / S} onMouseDown={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }} onTouchStart={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }}>
                 <Layer>
-                  <KImage name="bg" image={canvas} width={S} height={S} />
+                  <KImage name="bg" image={canvas} width={S} height={SH} />
                   {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} onLive={live} /> : null })}
                 </Layer>
               </Stage>
