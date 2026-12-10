@@ -18,7 +18,7 @@ PRESETS = {
 
 if kind == 'catalan':
     import numpy as np, cv2
-    BOX, HOLE = (190, 100, 1260, 1800), (425, 627, 575, 760)  # silueta; hueco (x, y, ancho, alto) = la abertura de las puertas, las columnas quedan por encima del lienzo (que es un cuadrado de 760 centrado detras)
+    BOX, HOLE = (190, 100, 1260, 1800), (425, 559, 587, 896)  # silueta; hueco (x, y, ancho, alto) = la abertura de las puertas, las columnas quedan por encima del lienzo (un cuadrado del alto de la abertura, centrado detras)
     im = Image.open(src).convert('RGB')
     crop = np.array(im.crop(BOX))
     k = 900 / max(crop.shape[:2]); small = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
