@@ -184,9 +184,11 @@ main { padding-top: .6rem; }
 
 @media (max-width: 960px) { .studio { grid-template-columns: minmax(0, 1fr); } }
 
-/* iconos dentro del lienzo y barrita por prenda */
-.canvas-tools { position: absolute; top: 8px; left: 8px; z-index: 1; display: flex; gap: 6px; }
-.piece-tools { position: absolute; z-index: 1; display: grid; gap: 4px; }
-.icon-btn { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; background: rgba(14,13,11,.75); border: 1px solid var(--line); color: var(--ink); letter-spacing: 0; }
-.icon-btn.sm { width: 28px; height: 28px; }
-.icon-btn.sm svg { width: 16px; height: 16px; }
+/* iconos dentro del lienzo (arriba a la derecha) y barrita por prenda: solo el dibujo, sin cajas */
+.canvas-tools { position: absolute; top: 10px; right: 12px; z-index: 1; display: flex; gap: 14px; align-items: center; }
+.piece-tools { position: absolute; z-index: 1; display: grid; gap: 8px; }
+.icon-btn { all: unset; box-sizing: border-box; display: inline-flex; cursor: pointer; color: var(--ink); opacity: .78; filter: drop-shadow(0 1px 3px #000); transition: opacity .15s, transform .15s; }
+.icon-btn svg { width: 24px; height: 24px; display: block; }
+.icon-btn.sm svg { width: 20px; height: 20px; }
+.icon-btn:hover:not(:disabled), .icon-btn:focus-visible { opacity: 1; transform: scale(1.12); }
+.icon-btn:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }

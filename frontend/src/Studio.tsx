@@ -5,7 +5,7 @@ import * as api from './api'
 import type { Garment, Outfit } from './api'
 import { PRESETS, drawBackground } from './backgrounds'
 
-const TOOLS_H = 6 * 28 + 5 * 4 // alto de la barrita por prenda
+const TOOLS_H = 6 * 20 + 5 * 8 // alto de la barrita por prenda
 const S = 720 // el collage se dibuja siempre en 720x720; se escala a la pantalla
 const BASE = 330 // lado mayor de una prenda recien puesta
 
@@ -220,7 +220,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     const rect = sel !== null ? stage.current?.findOne(`#p${sel}`)?.getClientRect() : undefined
     if (!rect) { setToolsPos(null); return }
     setToolsPos({
-      left: rect.x + rect.width + 26 + 28 > size ? Math.max(4, rect.x - 26 - 28) : rect.x + rect.width + 26,
+      left: rect.x + rect.width + 26 + 20 > size ? Math.max(4, rect.x - 26 - 20) : rect.x + rect.width + 26,
       top: Math.min(Math.max(4, rect.y + rect.height / 2 - TOOLS_H / 2), Math.max(4, size - TOOLS_H - 4)),
     })
   }, [sel, items, size, tick])
