@@ -47,20 +47,20 @@ function Piece({ item, garment, selected, onSelect, onChange }: { item: Item; ga
   )
 }
 
-// Telon de terciopelo: se abre una vez por carga de pagina, sobre el lienzo (no se muestra con prefers-reduced-motion)
-let curtainSeen = false
-function Curtain() {
+// Puertas de armario sobre el lienzo: se abren una vez por carga de pagina (no con prefers-reduced-motion)
+let doorsSeen = false
+function Doors() {
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const [phase, setPhase] = useState<'closed' | 'open' | 'done'>(curtainSeen || reduce ? 'done' : 'closed')
+  const [phase, setPhase] = useState<'closed' | 'open' | 'done'>(doorsSeen || reduce ? 'done' : 'closed')
   useEffect(() => {
     if (phase !== 'closed') return
-    curtainSeen = true
-    const a = setTimeout(() => setPhase('open'), 800)
-    const b = setTimeout(() => setPhase('done'), 800 + 2600)
+    doorsSeen = true
+    const a = setTimeout(() => setPhase('open'), 900)
+    const b = setTimeout(() => setPhase('done'), 900 + 2400)
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [phase])
   if (phase === 'done') return null
-  return <div className={`curtain ${phase}`} aria-hidden="true"><div className="curtain-l" /><div className="curtain-r" /></div>
+  return <div className={`doors ${phase}`} aria-hidden="true"><div className="door door-l"><i /></div><div className="door door-r"><i /></div></div>
 }
 
 // Tamano inicial segun la categoria: un anillo no debe entrar tan grande como un vestido
@@ -76,7 +76,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const editing = outfits.find((o) => o.id === editId) ?? null
   const uid = useRef(1)
   const [items, setItems] = useState<Item[]>([])
-  const [bg, setBg] = useState<Bg>({ kind: 'preset', value: 'damask-plum' })
+  const [bg, setBg] = useState<Bg>({ kind: 'preset', value: 'ink' })
   const [name, setName] = useState('')
   const [tags, setTags] = useState('')
   const [sel, setSel] = useState<number | null>(null)
@@ -183,7 +183,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             </Layer>
           </Stage>
           {items.length === 0 && <p className="empty-hint caps">drag pieces here, or tap them below</p>}
-          <Curtain />
+          <Doors />
         </div>
         <div className="toolbar" role="toolbar" aria-label="Selected piece">
           <button disabled={!selected} onClick={() => move('front')}>to front</button>
@@ -197,21 +197,10 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
       </div>
 
       <aside className="side-col">
-        <div className="panel">
-          <h2>Background</h2>
-          <div className="swatches">
-            {thumbs.map((t) => <button key={t.id} className={`swatch ${bg.kind === 'preset' && bg.value === t.id ? 'on' : ''}`} style={{ backgroundImage: `url(${t.url})` }} title={t.label} aria-label={t.label} aria-pressed={bg.kind === 'preset' && bg.value === t.id} onClick={() => setBg({ kind: 'preset', value: t.id })} />)}
-          </div>
-          <label className={`colour-row ${bg.kind === 'color' ? 'on' : ''}`}>
-            <span>Solid colour</span>
-            <input type="color" value={bg.kind === 'color' ? bg.value : '#171511'} onChange={(e) => setBg({ kind: 'color', value: e.target.value })} aria-label="Custom background colour" />
-            <code>{bg.kind === 'color' ? bg.value : 'pick one'}</code>
-          </label>
-        </div>
-
-        <div className="panel">
+        <div className="drawer-wrap">
           <h2>Closet</h2>
           {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
+          <div className="drawer"><div className="drawer-in">
           <ul className="tray">
             {garments.map((g) => (
               <li key={g.id} data-cat={g.category || 'other'}>
@@ -221,7 +210,20 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
               </li>
             ))}
           </ul>
+          </div></div>
         </div>
+
+        <details className="panel bg-panel">
+          <summary><h2>Background</h2></summary>
+          <div className="swatches">
+            {thumbs.map((t) => <button key={t.id} className={`swatch ${bg.kind === 'preset' && bg.value === t.id ? 'on' : ''}`} style={{ backgroundImage: `url(${t.url})` }} title={t.label} aria-label={t.label} aria-pressed={bg.kind === 'preset' && bg.value === t.id} onClick={() => setBg({ kind: 'preset', value: t.id })} />)}
+          </div>
+          <label className={`colour-row ${bg.kind === 'color' ? 'on' : ''}`}>
+            <span>Solid colour</span>
+            <input type="color" value={bg.kind === 'color' ? bg.value : '#171511'} onChange={(e) => setBg({ kind: 'color', value: e.target.value })} aria-label="Custom background colour" />
+            <code>{bg.kind === 'color' ? bg.value : 'pick one'}</code>
+          </label>
+        </details>
 
         <div className="panel">
           <h2>The oracle</h2>
