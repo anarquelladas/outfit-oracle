@@ -43,6 +43,12 @@ function Auth({ onDone }: { onDone: () => void }) {
   )
 }
 
+function Waking() {
+  const [on, setOn] = useState(false)
+  useEffect(() => api.onWaking(setOn), [])
+  return on ? <p className="waking" role="status">The oracle is waking from her slumber... this can take up to a minute.</p> : null
+}
+
 export default function App() {
   const [auth, setAuth] = useState(api.isLoggedIn())
   const [tab, setTab] = useState<Tab>('closet')
@@ -63,6 +69,7 @@ export default function App() {
   return (
     <>
       <div className="sky" aria-hidden="true" />
+      <Waking />
       <header>
         <h1>Outfit Oracle</h1>
         {auth && (
