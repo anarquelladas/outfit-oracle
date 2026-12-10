@@ -148,7 +148,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.6052); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
 .drawer-panel.open { transform: none; pointer-events: auto; }
 .drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 7%; top: 50%; width: 50px; height: 50px; margin-top: -25px; display: grid; place-items: center; cursor: pointer; filter: drop-shadow(0 2px 6px #000); }
-.drawer-push img { width: 36px; height: 36px; object-fit: contain; display: block; filter: brightness(1.45); animation: tap 1.3s ease-in-out infinite; }
+.drawer-push img { width: 30px; height: 30px; object-fit: contain; display: block; filter: brightness(1.35); animation: tap 1.3s ease-in-out infinite; }
 @keyframes tap { 50% { transform: scale(1.18); } }
 .drawer-push:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .drawer-wrap { position: relative; }
@@ -193,9 +193,9 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 
 /* zoom tras abrirse las puertas: el lienzo (71% del ancho del armario) queda de tamano de trabajo */
 .studio.zoomed .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - 16px)); }
-.drawer-glow { all: unset; box-sizing: border-box; position: fixed; z-index: 25; left: 18px; top: 50%; width: 50px; height: 50px; margin-top: -25px; cursor: pointer; animation: glow-in 1.2s ease both, plaque-glow 2.8s 1.2s ease-in-out infinite; }
-.drawer-glow img { width: 100%; height: 100%; object-fit: contain; display: block; filter: brightness(1.35); }
-@keyframes plaque-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(233,223,200,.25)); } 50% { filter: drop-shadow(0 0 22px rgba(233,223,200,.75)); transform: scale(1.06); } }
+.drawer-glow { all: unset; box-sizing: border-box; position: fixed; z-index: 25; left: 18px; top: 50%; width: 38px; height: 38px; margin-top: -19px; cursor: pointer; animation: glow-in 1.2s ease both, plaque-glow 2.8s 1.2s ease-in-out infinite; }
+.drawer-glow img { width: 100%; height: 100%; object-fit: contain; display: block; filter: brightness(1.35) contrast(1.05); }
+@keyframes plaque-glow { 0%, 100% { filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); } 50% { filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 9px rgba(150,105,65,.5)); transform: scale(1.08); } }
 .drawer-glow:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @keyframes glow { 50% { box-shadow: 0 0 34px 12px rgba(233,223,200,.55); transform: scale(1.08); } }
 @keyframes glow-in { from { opacity: 0; } }
