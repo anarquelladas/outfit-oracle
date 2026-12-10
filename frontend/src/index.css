@@ -549,3 +549,4 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 .tray button, .drawer .tray button { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
 @supports (height: 100dvh) { .studio { --avail: calc(100dvh - var(--hdr) - 16px); } .modal { max-height: calc(100dvh - 2rem); } .picker { max-height: 70dvh; } }
 @media (max-width: 960px) { @supports (height: 100dvh) { .studio { --avail: calc(100dvh - 120px); } } }
+.studio.settled .wardrobe { transition: none; } /* la animacion de zoom solo en la intro, no al ampliar/reducir el lienzo */
