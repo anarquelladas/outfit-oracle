@@ -212,7 +212,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .canvas-tools { position: absolute; top: 10px; right: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; }
 .piece-tools { position: absolute; z-index: 5; display: grid; gap: 8px; }
 .icon-btn { all: unset; box-sizing: border-box; display: inline-flex; cursor: pointer; color: var(--ink); opacity: .9; filter: drop-shadow(0 2px 4px #000); transition: opacity .15s, transform .15s; }
-.icon-btn img { width: 32px; height: 32px; object-fit: contain; display: block; filter: brightness(1.35) contrast(1.05); }
+.icon-btn img { width: 32px; height: 32px; object-fit: contain; display: block; filter: brightness(1.05); }
 .icon-btn.sm img { width: 30px; height: 30px; }
 @media (pointer: coarse) { .icon-btn.sm img { width: 38px; height: 38px; } }
 .icon-btn { position: relative; }
@@ -266,9 +266,12 @@ form.panel.row { background: linear-gradient(rgba(14,13,11,.1), rgba(14,13,11,.4
   border: 0; border-radius: 0; background: url('/gothic/plank-1.webp') center / 100% 100% no-repeat; color: var(--ink); font-weight: 700; letter-spacing: .16em;
   padding: .85rem 2.6rem; min-height: 3.1rem; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .8); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .65)); transition: filter .2s, transform .2s;
 }
-.auth button.primary { background-image: linear-gradient(rgba(110, 20, 32, .5), rgba(110, 20, 32, .5)), url('/gothic/plank-2.webp'); background-size: 100% 100%; background-blend-mode: multiply; }
+.auth button.primary.primary { background-image: linear-gradient(rgba(154, 33, 51, .42), rgba(154, 33, 51, .42)), url('/gothic/plank-2.webp'); background-size: 100% 100%; }
 .auth button:not(.link):not(.primary):not(:last-of-type) { background-image: url('/gothic/plank-3.webp'); }
 form.panel > button:not(.link) { background-image: url('/gothic/plank-4.webp'); }
 .row.between > button:not(.link) { background-image: url('/gothic/plank-5.webp'); }
 .auth button:not(.link):not(:disabled):hover, form.panel > button:not(.link):not(:disabled):hover, .row.between > button:not(.link):hover, button.primary:not(:disabled):hover { border: 0; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .65)) brightness(1.25); transform: rotate(-.8deg); }
 @media (prefers-reduced-motion: reduce) { .auth button:hover, form.panel > button:hover, .row.between > button:hover { transform: none; } }
+
+.auth button:not(.link) { letter-spacing: .1em; font-size: 1rem; white-space: nowrap; padding-left: 1.6rem; padding-right: 1.6rem; }
+.auth button.primary.primary { -webkit-mask: url('/gothic/plank-2.webp') center / 100% 100% no-repeat; mask: url('/gothic/plank-2.webp') center / 100% 100% no-repeat; filter: none; }
