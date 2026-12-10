@@ -88,6 +88,7 @@ const ICONS = {
   back: <Svg d="M7 10l5 5 5-5" />,
   toback: <Svg d="M7 6l5 5 5-5 M7 13l5 5 5-5" />,
   flip: <Svg d="M4 12h16 M8 8l-4 4 4 4 M16 8l4 4-4 4" />,
+  drawer: <Svg><rect x="3" y="6" width="18" height="12" rx="1.5" /><path d="M9 12h6 M3 9h18" /></Svg>,
   expand: <Svg d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5" />,
   shrink: <Svg d="M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5" />,
   remove: <Svg d="M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13" />,
@@ -129,6 +130,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [modal, setModal] = useState<null | 'bg' | 'oracle' | 'save'>(null)
   const closeModal = useCallback(() => setModal(null), [])
   const [big, setBig] = useState(false)
+  const [showDrawer, setDrawerOpen] = useState(true) // el cajon empieza abierto y se cierra/abre con el icono
   useEffect(() => { if (!big) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setBig(false) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [big])
   const [tick, setTick] = useState(0)
   const [toolsPos, setToolsPos] = useState<{ left: number; top: number } | null>(null)
@@ -230,7 +232,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     })
   }, [sel, items, size, tick])
   return (
-    <section className={`studio${big ? ' big' : ''}`}>
+    <section className={`studio${big ? ' big' : ''}${showDrawer ? ' drawer-open' : ''}`}>
       <div className="stage-col">
         <div className="wardrobe">
           <div className="stage-slot">
@@ -241,8 +243,9 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
                   {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} onLive={live} /> : null })}
                 </Layer>
               </Stage>
-              {items.length === 0 && <p className="empty-hint caps">drag pieces here</p>}
+              {items.length === 0 && <p className="empty-hint caps">drag pieces here, or open the drawer</p>}
               <div className="canvas-tools" role="toolbar" aria-label="Studio tools">
+                <button className="icon-btn" title={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-label={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-pressed={showDrawer} onClick={() => setDrawerOpen(!showDrawer)}>{ICONS.drawer}</button>
                 <button className="icon-btn" title={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-label={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-pressed={big} onClick={() => setBig((b) => !b)}>{big ? ICONS.shrink : ICONS.expand}</button>
                 <button className="icon-btn" title="Background" aria-label="Background" onClick={() => setModal('bg')}>{ICONS.background}</button>
                 <button className="icon-btn" title="The oracle" aria-label="The oracle" onClick={() => setModal('oracle')}>{ICONS.oracle}</button>
@@ -265,7 +268,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
         </div>
       </div>
 
-      <aside className="side-col">
+      <aside className={`drawer-panel${showDrawer ? ' open' : ''}`} aria-label="Drawer of garments" inert={!showDrawer}>
+        <button className="link panel-close" onClick={() => setDrawerOpen(false)}>close drawer</button>
         <div className="drawer-wrap">
           {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
           <div className="drawer">
