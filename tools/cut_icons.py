@@ -6,13 +6,13 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 src, out = sys.argv[1:3]
 img = cv2.cvtColor(cv2.imread(src), cv2.COLOR_BGR2RGB)
 k = 2048 / 1400
-cols = [(75, 362), (398, 683), (722, 1008), (1040, 1330)]
-rows = [(183, 500), (545, 862), (905, 1225)]
+cols = [(72, 350), (400, 675), (725, 1003), (1050, 1328)]
+rows = [(178, 487), (552, 858), (920, 1230)]
 names = ['drawer', 'expand', 'background', 'oracle', 'save', 'front', 'forward', 'back', 'toback', 'flip', 'remove', 'tap']
 i = 0
 for (y0, y1) in rows:
     for (x0, x1) in cols:
-        m = 26
+        m = 22
         X0, X1, Y0, Y1 = [int(v * k) for v in (x0 - m, x1 + m, y0 - m, y1 + m)]
         crop = img[Y0:Y1, X0:X1].copy()
         h, w = crop.shape[:2]
