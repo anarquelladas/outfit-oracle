@@ -296,11 +296,12 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
           <div className="door-hole"><Doors /></div>
           <img className="wardrobe-frame" src="/wardrobe-frame.webp" alt="" aria-hidden="true" draggable={false} />
         </div>
+        {why && <p className="why">“{why}”</p>}
       </div>
 
       <aside className={`drawer-panel${showDrawer ? ' open' : ''}`} aria-label="Drawer of garments" inert={!showDrawer}>
-        <button className="link panel-close" onClick={() => setDrawerOpen(false)}>close drawer</button>
         <div className="drawer-wrap">
+          <button className="link panel-close" onClick={() => setDrawerOpen(false)}>close drawer</button>
           {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
           <div className="drawer">
             <img src="/drawer.webp" alt="" aria-hidden="true" draggable={false} />
@@ -320,8 +321,6 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             </div>
           </div>
         </div>
-        <p className="small">Click a piece to move, resize, rotate or reorder it · Delete removes it.</p>
-        {why && <p className="why">“{why}”</p>}
       </aside>
 
       {introDone && !showDrawer && (
