@@ -62,16 +62,18 @@ export default function Closet({ garments, reload }: { garments: Garment[]; relo
         </div>
       )}
       {garments.length === 0 && <p className="small">Your closet is empty. Photograph a piece on any background: the oracle will cut it out.</p>}
-      <ul className="grid">
-        {shown.map((g) => (
-          <li key={g.id} className="card cut">
-            <img src={api.uploadUrl(g.image)} alt={`${g.color} ${g.category}`.trim() || 'garment'} loading="lazy" />
-            <p className="caps">{g.category || 'untagged'}</p>
-            <p className="small">{[g.color, g.style, g.brand].filter(Boolean).join(' · ')}</p>
-            <button className="link" onClick={() => run(async () => { await api.deleteGarment(g.id); reload() })}>Remove</button>
-          </li>
-        ))}
-      </ul>
+      <div className="drawer-frame">
+        <ul className="grid">
+          {shown.map((g) => (
+            <li key={g.id} className="card cut">
+              <img src={api.uploadUrl(g.image)} alt={`${g.color} ${g.category}`.trim() || 'garment'} loading="lazy" />
+              <p className="caps">{g.category || 'untagged'}</p>
+              <p className="small">{[g.color, g.style, g.brand].filter(Boolean).join(' · ')}</p>
+              <button className="link" onClick={() => run(async () => { await api.deleteGarment(g.id); reload() })}>Remove</button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }
