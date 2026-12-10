@@ -142,9 +142,9 @@ header.compact h1 { font-size: 2.7rem; }
 main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .studio { --hdr: 104px; --avail: calc(100vh - var(--hdr) - 16px); --T: min(720px, calc(100vh - var(--hdr) - 70px)); display: block; }
 .stage-col { width: 100%; display: grid; justify-items: center; transition: transform .45s cubic-bezier(.65, 0, .25, 1); }
-.studio.drawer-open:not(.big) .stage-col { transform: translateX(calc(-1 * max(0px, var(--T) / 2 + min(600px, 46vw) + 24px - 50vw))); }
+.studio.drawer-open:not(.big) .stage-col { transform: translateX(max(0px, var(--T) / 2 + min(600px, 46vw) + 24px - 50vw)); }
 .mini-bar, .mini { display: none; }
-.drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + 8px); right: 12px; width: min(600px, 46vw); max-height: calc(100vh - var(--hdr) - 24px); overflow: auto; padding: .4rem .6rem .8rem; background: rgba(14,13,11,.88); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.7); transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.65, 0, .25, 1), opacity .3s; }
+.drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + 8px); left: 12px; width: min(600px, 46vw); max-height: calc(100vh - var(--hdr) - 24px); overflow: auto; padding: .4rem .6rem .8rem; background: rgba(14,13,11,.88); border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.7); transform: translateX(calc(-100% - 24px)); opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.65, 0, .25, 1), opacity .3s; }
 .drawer-panel.open { transform: none; opacity: 1; pointer-events: auto; }
 .panel-close { display: block; margin: 0 0 .2rem auto; font-size: .85rem; }
 
@@ -187,7 +187,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 
 /* zoom tras abrirse las puertas: el lienzo (71% del ancho del armario) queda de tamano de trabajo */
 .studio.zoomed .wardrobe { width: min(calc(var(--T) / 0.7103), calc(100vw - 16px)); }
-.drawer-glow { all: unset; box-sizing: border-box; position: fixed; z-index: 25; right: 18px; top: 50%; width: 56px; height: 56px; margin-top: -28px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink); background: radial-gradient(circle, rgba(233,223,200,.28), rgba(233,223,200,.06) 60%, transparent 72%); box-shadow: 0 0 22px 6px rgba(233,223,200,.35); animation: glow 2.4s ease-in-out infinite, glow-in .8s ease both; }
+.drawer-glow { all: unset; box-sizing: border-box; position: fixed; z-index: 25; left: 18px; top: 50%; width: 56px; height: 56px; margin-top: -28px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink); background: radial-gradient(circle, rgba(233,223,200,.28), rgba(233,223,200,.06) 60%, transparent 72%); box-shadow: 0 0 22px 6px rgba(233,223,200,.35); animation: glow 2.4s ease-in-out infinite, glow-in .8s ease both; }
 .drawer-glow svg { width: 26px; height: 26px; }
 .drawer-glow:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @keyframes glow { 50% { box-shadow: 0 0 34px 12px rgba(233,223,200,.55); transform: scale(1.08); } }
@@ -215,3 +215,4 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 
 .studio:not(.zoomed):not(.big) .canvas-tools { opacity: 0; }
 .canvas-tools { transition: opacity .6s .6s; }
+.studio { overflow-x: clip; }
