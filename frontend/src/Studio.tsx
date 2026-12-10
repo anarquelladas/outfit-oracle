@@ -1,11 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { Image as KImage, Layer, Stage, Transformer } from 'react-konva'
 import type Konva from 'konva'
 import * as api from './api'
 import type { Garment, Outfit } from './api'
 import { PRESETS, drawBackground } from './backgrounds'
 
-const S = 720 // el collage se dibuja siempre en 720x720; se escala a la pantalla
+// bandeja del cajon: cada prenda ocupa un rectangulo de la rejilla (1 unidad = 1cqw del cajon) segun su categoria y su proporcion, y el grid denso las encaja
+const UNITS: Record<string, number> = { dress: 45, outerwear: 38, bottom: 31, top: 27, shoes: 17, accessory: 15 }
+const unitsOf = (cat: string) => UNITS[cat] ?? 16
+const TOOL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 38 : 30 // lado de cada icono de la barrita (mas grande con el dedo)
+const TOOLS_H = 6 * TOOL + 5 * 8 // alto de la barrita por prenda
+const S = 720 // el collage se dibuja siempre en 720x1002 (la forma de la abertura del armario); se escala a la pantalla
+const SH = 1002
 const BASE = 330 // lado mayor de una prenda recien puesta
 
 interface Item { uid: number; garment_id: number; x: number; y: number; scale: number; rotation: number; flip_x: boolean }
@@ -22,20 +28,22 @@ function useImg(src: string) {
   return img
 }
 
-function Piece({ item, garment, selected, onSelect, onChange }: { item: Item; garment: Garment; selected: boolean; onSelect: () => void; onChange: (p: Partial<Item>) => void }) {
+function Piece({ item, garment, selected, onSelect, onChange, onLive }: { item: Item; garment: Garment; selected: boolean; onSelect: () => void; onChange: (p: Partial<Item>) => void; onLive: () => void }) {
   const img = useImg(api.uploadUrl(garment.image))
   const ref = useRef<Konva.Image>(null)
   const tr = useRef<Konva.Transformer>(null)
   useEffect(() => { if (selected && tr.current && ref.current) { tr.current.nodes([ref.current]); tr.current.getLayer()?.batchDraw() } }, [selected, img])
+  useEffect(() => { if (img) onLive() }, [img, onLive])
   if (!img) return null
   const base = BASE / Math.max(img.width, img.height)
   const s = base * item.scale
   return (
     <>
       <KImage
-        ref={ref} image={img} x={item.x} y={item.y} width={img.width} height={img.height} offsetX={img.width / 2} offsetY={img.height / 2}
+        ref={ref} id={`p${item.uid}`} image={img} x={item.x} y={item.y} width={img.width} height={img.height} offsetX={img.width / 2} offsetY={img.height / 2}
         scaleX={item.flip_x ? -s : s} scaleY={s} rotation={item.rotation} draggable
         onMouseDown={onSelect} onTouchStart={onSelect} onClick={onSelect}
+        onDragMove={onLive} onTransform={onLive}
         onDragEnd={(e) => onChange({ x: e.target.x(), y: e.target.y() })}
         onTransformEnd={() => {
           const n = ref.current!
@@ -70,6 +78,14 @@ const startScale = (g: Garment) => START[g.category] ?? 0.9
 // Colocacion automatica de lo que sugiere el oraculo
 const SLOTS: Record<string, [number, number][]> = {
   outerwear: [[360, 230]], top: [[360, 235]], dress: [[360, 330]], bottom: [[360, 470]], shoes: [[360, 635]], accessory: [[610, 190], [610, 340], [110, 190], [110, 340]],
+}
+
+// iconos: placas de madera talladas (imagen creada con Gemini, tools/cut_icons.py)
+const Ic = ({ n }: { n: string }) => <img src={`/icons/${n}.webp`} alt="" draggable={false} />
+const ICONS = {
+  save: <Ic n="save" />, oracle: <Ic n="oracle" />, background: <Ic n="background" />, front: <Ic n="front" />, forward: <Ic n="forward" />,
+  back: <Ic n="back" />, toback: <Ic n="toback" />, flip: <Ic n="flip" />, drawer: <Ic n="drawer" />, push: <Ic n="tap" />,
+  expand: <Ic n="expand" />, shrink: <Ic n="expand" />, remove: <Ic n="remove" />,
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -107,6 +123,40 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [why, setWhy] = useState('')
   const [modal, setModal] = useState<null | 'bg' | 'oracle' | 'save'>(null)
   const closeModal = useCallback(() => setModal(null), [])
+  const [big, setBig] = useState(false)
+  const [ratios, setRatios] = useState<Record<number, number>>({})
+  const packed = useMemo(() => [...garments].sort((a, b) => unitsOf(b.category) - unitsOf(a.category)), [garments])
+  const [showDrawer, setDrawerOpen] = useState(false) // el cajon se abre con el brillo de la derecha o con el icono
+  // intro: el armario aparece entero y centrado; al abrirse las puertas se hace zoom hasta que el lienzo queda amplio
+  const [skipIntro] = useState(() => doorsSeen || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+  const [zoomed, setZoomed] = useState(skipIntro)
+  const [introDone, setIntroDone] = useState(skipIntro)
+  useEffect(() => {
+    if (skipIntro) return
+    const a = setTimeout(() => setZoomed(true), 900)
+    const b = setTimeout(() => setIntroDone(true), 3400)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, [skipIntro])
+  // durante el zoom, el scroll sigue al lienzo para que quede en el centro de la ventana
+  useEffect(() => {
+    if (!zoomed) return
+    const hdr = document.querySelector('header')?.getBoundingClientRect().height ?? 80
+    const end = performance.now() + (skipIntro ? 0 : 2600); let raf = 0, stop = false
+    const halt = () => { stop = true }
+    addEventListener('wheel', halt, { passive: true }); addEventListener('touchstart', halt, { passive: true })
+    const tick = () => {
+      const r = document.querySelector('.stage-slot')?.getBoundingClientRect()
+      if (r && !stop) scrollBy(0, r.top + r.height / 2 - (hdr + (innerHeight - hdr) / 2))
+      if (performance.now() < end && !stop) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); removeEventListener('wheel', halt); removeEventListener('touchstart', halt) }
+  }, [zoomed, skipIntro])
+  useEffect(() => { if (!big) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setBig(false) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [big])
+  const [tick, setTick] = useState(0)
+  const [toolsPos, setToolsPos] = useState<{ left: number; top: number } | null>(null)
+  const raf = useRef(0)
+  const live = useCallback(() => { if (!raf.current) raf.current = requestAnimationFrame(() => { raf.current = 0; setTick((t) => t + 1) }) }, [])
   const stage = useRef<Konva.Stage>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState(S)
@@ -114,7 +164,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
 
   useEffect(() => {
     const fit = () => setSize(Math.min(S, Math.max(280, (wrap.current?.clientWidth ?? S))))
-    fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit)
+    fit(); const ro = new ResizeObserver(fit); if (wrap.current) ro.observe(wrap.current.parentElement ?? wrap.current)
+    return () => ro.disconnect()
   }, [])
 
   // cargar un outfit para editarlo
@@ -124,13 +175,13 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     setBg(editing.layout.background); setName(editing.name); setTags(editing.tags.join(', ')); setSel(null)
   }, [editing])
 
-  const canvas = useMemo(() => drawBackground(bg.kind, bg.value, S, S), [bg])
+  const canvas = useMemo(() => drawBackground(bg.kind, bg.value, S, SH), [bg])
   const thumbs = useMemo(() => PRESETS.map((p) => ({ ...p, url: drawBackground('preset', p.id, 64, 64).toDataURL() })), [])
 
   const patch = useCallback((id: number, p: Partial<Item>) => setItems((a) => a.map((i) => (i.uid === id ? { ...i, ...p } : i))), [])
   const add = (g: Garment, at?: [number, number]) => {
     const n = uid.current++
-    setItems((a) => [...a, { uid: n, garment_id: g.id, x: at?.[0] ?? S / 2 + (Math.random() - 0.5) * 120, y: at?.[1] ?? S / 2 + (Math.random() - 0.5) * 120, scale: startScale(g), rotation: 0, flip_x: false }])
+    setItems((a) => [...a, { uid: n, garment_id: g.id, x: at?.[0] ?? S / 2 + (Math.random() - 0.5) * 120, y: at?.[1] ?? SH / 2 + (Math.random() - 0.5) * 120, scale: startScale(g), rotation: 0, flip_x: false }])
     setSel(n)
   }
   const remove = useCallback(() => { setItems((a) => a.filter((i) => i.uid !== sel)); setSel(null) }, [sel])
@@ -192,61 +243,80 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   }
 
   const selected = items.find((i) => i.uid === sel)
-
+  // barrita de la prenda seleccionada: al lado de su caja, como los tiradores de transformar
+  useLayoutEffect(() => {
+    const rect = sel !== null ? stage.current?.findOne(`#p${sel}`)?.getClientRect() : undefined
+    if (!rect) { setToolsPos(null); return }
+    setToolsPos({
+      left: rect.x + rect.width + 26 + TOOL > size ? Math.max(4, rect.x - 26 - TOOL) : rect.x + rect.width + 26,
+      top: Math.min(Math.max(4, rect.y + rect.height / 2 - TOOLS_H / 2), Math.max(4, size * SH / S - TOOLS_H - 4)),
+    })
+  }, [sel, items, size, tick])
   return (
-    <section className="studio">
+    <section className={`studio${big ? ' big' : ''}${showDrawer ? ' drawer-open' : ''}${zoomed ? ' zoomed' : ''}`}>
       <div className="stage-col">
-        <div className="mini-bar" role="toolbar" aria-label="Studio tools">
-          <button className="mini" onClick={() => setModal('bg')}>background</button>
-          <button className="mini" onClick={() => setModal('oracle')}>the oracle</button>
-          <button className="mini" onClick={() => setModal('save')}>{editing ? 'edit look' : 'save look'}</button>
-        </div>
         <div className="wardrobe">
           <div className="stage-slot">
-            <div ref={wrap} className="stage-wrap" style={{ height: size }} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-              <Stage ref={stage} width={size} height={size} scaleX={size / S} scaleY={size / S} onMouseDown={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }} onTouchStart={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }}>
+            <div ref={wrap} className="stage-wrap" style={{ height: size * SH / S }} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+              <Stage ref={stage} width={size} height={size * SH / S} scaleX={size / S} scaleY={size / S} onMouseDown={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }} onTouchStart={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }}>
                 <Layer>
-                  <KImage name="bg" image={canvas} width={S} height={S} />
-                  {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} /> : null })}
+                  <KImage name="bg" image={canvas} width={S} height={SH} />
+                  {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} onLive={live} /> : null })}
                 </Layer>
               </Stage>
-              {items.length === 0 && <p className="empty-hint caps">drag pieces here, or tap them in the drawer</p>}
+              {items.length === 0 && <p className="empty-hint caps">drag pieces here, or open the drawer</p>}
+              <div className="canvas-tools" role="toolbar" aria-label="Studio tools">
+                <button className="icon-btn" title={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-label={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-pressed={showDrawer} onClick={() => setDrawerOpen(!showDrawer)}>{ICONS.drawer}</button>
+                <button className="icon-btn" title={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-label={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-pressed={big} onClick={() => setBig((b) => !b)}>{big ? ICONS.shrink : ICONS.expand}</button>
+                <button className="icon-btn" title="Background" aria-label="Background" onClick={() => setModal('bg')}>{ICONS.background}</button>
+                <button className="icon-btn" title="The oracle" aria-label="The oracle" onClick={() => setModal('oracle')}>{ICONS.oracle}</button>
+                <button className="icon-btn" title={editing ? 'Edit look' : 'Save look'} aria-label={editing ? 'Edit look' : 'Save look'} onClick={() => setModal('save')}>{ICONS.save}</button>
+              </div>
+              {selected && toolsPos && (
+                <div className="piece-tools" style={toolsPos} role="toolbar" aria-label="Selected piece">
+                  <button className="icon-btn sm" title="To front" aria-label="To front" onClick={() => move('front')}>{ICONS.front}</button>
+                  <button className="icon-btn sm" title="Forward" aria-label="Forward" onClick={() => move('up')}>{ICONS.forward}</button>
+                  <button className="icon-btn sm" title="Back" aria-label="Back" onClick={() => move('down')}>{ICONS.back}</button>
+                  <button className="icon-btn sm" title="To back" aria-label="To back" onClick={() => move('back')}>{ICONS.toback}</button>
+                  <button className="icon-btn sm" title="Flip" aria-label="Flip" onClick={() => patch(selected.uid, { flip_x: !selected.flip_x })}>{ICONS.flip}</button>
+                  <button className="icon-btn sm" title="Remove" aria-label="Remove" onClick={remove}>{ICONS.remove}</button>
+                </div>
+              )}
             </div>
-            <Doors />
           </div>
+          <div className="door-hole"><Doors /></div>
           <img className="wardrobe-frame" src="/wardrobe-frame.webp" alt="" aria-hidden="true" draggable={false} />
         </div>
+        {why && <p className="why">“{why}”</p>}
       </div>
 
-      <aside className="side-col">
+      <aside className={`drawer-panel${showDrawer ? ' open' : ''}`} aria-label="Drawer of garments" inert={!showDrawer}>
         <div className="drawer-wrap">
+          <button className="drawer-push" onClick={() => setDrawerOpen(false)} aria-label="Close the drawer" title="Close the drawer">{ICONS.push}</button>
           {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
           <div className="drawer">
             <img src="/drawer.webp" alt="" aria-hidden="true" draggable={false} />
             <div className="drawer-floor">
               <ul className="tray">
-                {garments.map((g) => (
-                  <li key={g.id} data-cat={g.category || 'other'}>
-                    <button title={[g.color, g.category].filter(Boolean).join(' ')} draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
-                      <img src={api.uploadUrl(g.image)} alt="" draggable={false} />
-                    </button>
-                  </li>
-                ))}
+                {packed.map((g) => {
+                  const h = unitsOf(g.category); const w = Math.max(4, Math.round(h * (ratios[g.id] ?? 0.75)))
+                  return (
+                    <li key={g.id} data-cat={g.category || 'other'} style={{ gridRow: `span ${h + 1}`, gridColumn: `span ${w + 1}` }}>
+                      <button title={[g.color, g.category].filter(Boolean).join(' ')} draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
+                        <img src={api.uploadUrl(g.image)} alt="" draggable={false} onLoad={(e) => { const i = e.currentTarget; if (i.naturalHeight) setRatios((r) => (r[g.id] ? r : { ...r, [g.id]: i.naturalWidth / i.naturalHeight })) }} />
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           </div>
         </div>
-        <div className="toolbar" role="toolbar" aria-label="Selected piece">
-          <button disabled={!selected} onClick={() => move('front')}>to front</button>
-          <button disabled={!selected} onClick={() => move('up')}>forward</button>
-          <button disabled={!selected} onClick={() => move('down')}>back</button>
-          <button disabled={!selected} onClick={() => move('back')}>to back</button>
-          <button disabled={!selected} onClick={() => selected && patch(selected.uid, { flip_x: !selected.flip_x })}>flip</button>
-          <button disabled={!selected} onClick={remove}>remove</button>
-        </div>
-        <p className="small">Drag to move · corners to resize · round handle to rotate · Delete removes the selected piece.</p>
-        {why && <p className="why">“{why}”</p>}
       </aside>
+
+      {introDone && !showDrawer && (
+        <button className="drawer-glow" onClick={() => setDrawerOpen(true)} aria-label="Open the drawer" title="Open the drawer">{ICONS.drawer}</button>
+      )}
 
       {modal === 'bg' && (
         <Modal title="Background" onClose={closeModal}>

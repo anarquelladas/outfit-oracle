@@ -8,9 +8,9 @@
 * { box-sizing: border-box; }
 html { color-scheme: dark; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 1.2rem; line-height: 1.5; }
-.sky { position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(236,222,190,.08), transparent 70%), radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.5) 100%), linear-gradient(var(--bg-2), var(--bg)); }
+.sky { position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(236,222,190,.07), transparent 70%), radial-gradient(ellipse 120% 90% at 50% 50%, transparent 45%, rgba(0,0,0,.65) 100%), linear-gradient(var(--bg-2), var(--bg)); }
 
-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 2.4rem clamp(1.25rem, 4vw, 3.5rem) 1rem; }
+header { position: sticky; top: 0; z-index: 40; background: rgba(14,13,11,.92); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 2.4rem clamp(1.25rem, 4vw, 3.5rem) 1rem; }
 h1 { font: 400 clamp(2.2rem, 5vw, 3rem)/1 var(--logo); margin: 0; }
 h2 { font-weight: 400; font-family: var(--caps); letter-spacing: .14em; text-transform: lowercase; font-size: 1.15rem; margin: 0 0 .7rem; }
 main { max-width: 1100px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 2rem) 4rem; }
@@ -53,7 +53,7 @@ input[type='color'] { padding: 0; height: 100%; border: 0; background: none; }
 .card p { margin: .3rem 0; }
 .card.cut img { width: 100%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
 .looks { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.look img, .noprev { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.look img, .noprev { width: 100%; aspect-ratio: 720 / 1002; object-fit: cover; display: block; }
 .noprev { display: grid; place-items: center; border: 1px dashed var(--line); }
 
 /* estudio: el lienzo es el protagonista */
@@ -136,16 +136,30 @@ main { padding-top: .6rem; }
 .tray button:hover img { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 6px 9px rgba(0,0,0,.7)); }
 .tray button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-/* estudio sin scroll: el armario se ajusta al alto de la ventana */
-.studio { grid-template-columns: minmax(0, min(720px, calc((100vh - 200px) * 1.0276))) minmax(0, 1fr); }
-.mini-bar { display: flex; gap: .5rem; margin-bottom: .6rem; }
-.mini { padding: .15rem .8rem; font-size: .9rem; }
+/* estudio: armario grande y centrado (la pagina puede bajar hasta el zocalo); el cajon es un panel que se desliza desde la derecha */
+header.compact { padding-top: 1.7rem; padding-bottom: .7rem; }
+header.compact h1 { font-size: 2.7rem; }
+main.wide { max-width: 1400px; padding-bottom: 2rem; }
+.studio { --hdr: 104px; --avail: calc(100vh - var(--hdr) - 16px); --T: min(720px, calc((100vh - var(--hdr) - 70px) * .7187)); --dw: min(calc((100vh - var(--hdr) - 56px) * .823), 640px, 38vw); display: block; }
+.stage-col { width: 100%; display: grid; justify-items: center; transition: transform .45s cubic-bezier(.65, 0, .25, 1); }
+.studio.drawer-open:not(.big) .stage-col { transform: translateX(calc((var(--dw) + 36px) / 2)); }
+.studio.drawer-open.zoomed:not(.big) .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - var(--dw) - 80px)); }
+.mini-bar, .mini { display: none; }
+.drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.6052); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
+.drawer-panel.open { transform: none; pointer-events: auto; }
+.drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 7%; top: 50%; width: 50px; height: 50px; margin-top: -25px; display: grid; place-items: center; cursor: pointer; filter: drop-shadow(0 2px 6px #000); }
+.drawer-push img { width: 30px; height: 30px; object-fit: contain; display: block; filter: brightness(1.05); opacity: .9; animation: tap 1.3s ease-in-out infinite; }
+@keyframes tap { 50% { transform: scale(1.18); } }
+.drawer-push:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.drawer-wrap { position: relative; }
+.why { max-width: 560px; text-align: center; margin: 1rem auto 0; }
 
 /* armario pintado (Kleiderschrank Oberjettingen, dominio publico): el borde queda fijo y solo se abren las puertas */
-.wardrobe { position: relative; width: 100%; aspect-ratio: 1115 / 1085; filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
-.stage-slot { position: absolute; left: 4.93%; top: 3.69%; width: 90.13%; height: 92.63%; background: #0b0908; }
+.wardrobe { position: relative; width: calc(var(--avail) * 0.8661 * .95); max-width: calc(100vw - 16px); aspect-ratio: 1299 / 1500; transition: width 2.4s cubic-bezier(.65, 0, .25, 1); filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
+.stage-slot { position: absolute; left: 20.73%; top: 22.2%; width: 58.36%; height: 70.34%; background: #0b0908; z-index: 1; }
 .wardrobe .stage-wrap { max-width: none; width: 100%; border: 0; box-shadow: none; }
-.wardrobe-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; user-select: none; }
+.door-hole { position: absolute; left: 20.73%; top: 22.2%; width: 58.36%; height: 70.34%; z-index: 3; pointer-events: none; }
+.wardrobe-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; user-select: none; }
 .doors { position: absolute; inset: 0; z-index: 3; pointer-events: none; perspective: 1400px; transition: opacity .5s ease 1.9s; }
 .doors.open { opacity: 0; }
 .door {
@@ -161,19 +175,14 @@ main { padding-top: .6rem; }
 .doors.open .door-r { transform: rotateY(104deg); }
 
 /* cajon: foto real de un cajon antiguo (Australian Museum, CC BY 4.0) con el suelo forrado de papel pintado */
-.drawer-wrap { margin-bottom: 1rem; }
-.drawer { position: relative; container-type: inline-size; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
-.drawer > img { display: block; width: 100%; height: auto; user-select: none; }
-.drawer-floor { position: absolute; left: 12%; top: 18%; width: 72%; height: 56%; overflow: hidden; }
-.drawer .tray { max-height: 100%; height: 100%; align-content: center; gap: 1.2cqw 1.6cqw; padding: .4cqw; overflow-y: auto; }
-.drawer .tray li { --h: 7cqw; }
-.drawer .tray li[data-cat='dress'] { --h: 12.5cqw; }
-.drawer .tray li[data-cat='outerwear'] { --h: 11cqw; }
-.drawer .tray li[data-cat='bottom'] { --h: 10cqw; }
-.drawer .tray li[data-cat='top'] { --h: 8.5cqw; }
-.drawer .tray li[data-cat='shoes'] { --h: 5.2cqw; }
-.drawer .tray li[data-cat='accessory'] { --h: 4cqw; }
-.drawer .tray button img { max-width: 24cqw; }
+.drawer-wrap { margin-bottom: .4rem; width: var(--dw); }
+.drawer { position: relative; container-type: size; width: 100%; aspect-ratio: 991 / 1200; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
+.drawer > img { position: absolute; left: 50%; top: 50%; width: 100cqh; height: 100cqw; max-width: none; transform: translate(-50%, -50%) rotate(-90deg); user-select: none; }
+.drawer-floor { position: absolute; left: 11.66%; top: 10.29%; width: 70.45%; height: 79.59%; overflow: hidden; }
+.drawer .tray { display: grid; grid-template-columns: repeat(auto-fill, 1cqw); grid-auto-rows: 1cqw; grid-auto-flow: row dense; justify-content: center; align-content: start; gap: 0; padding: .3cqw 0; max-height: 100%; height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a7a60 transparent; overscroll-behavior: contain; }
+.drawer .tray li { --h: auto; min-width: 0; min-height: 0; }
+.drawer .tray button { width: 100%; height: 100%; padding: .35cqw; box-sizing: border-box; }
+.drawer .tray button img { width: 100%; height: 100%; max-width: none; object-fit: contain; }
 
 /* modales de los botoncitos */
 .modal-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0,0,0,.65); padding: 1rem; }
@@ -182,4 +191,259 @@ main { padding-top: .6rem; }
 .modal-head h2 { margin: 0; }
 .modal .swatch { width: 52px; height: 52px; }
 
-@media (max-width: 960px) { .studio { grid-template-columns: minmax(0, 1fr); } }
+/* zoom tras abrirse las puertas: el lienzo (71% del ancho del armario) queda de tamano de trabajo */
+.studio.zoomed .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - 16px)); }
+.drawer-glow { all: unset; box-sizing: border-box; position: fixed; z-index: 25; left: 18px; top: 50%; width: 38px; height: 38px; margin-top: -19px; cursor: pointer; animation: glow-in 1.2s ease both, plaque-glow 2.8s 1.2s ease-in-out infinite; }
+.drawer-glow img { width: 100%; height: 100%; object-fit: contain; display: block; filter: brightness(1.05); opacity: .9; }
+@keyframes plaque-glow { 0%, 100% { filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); } 50% { filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)) drop-shadow(0 0 9px rgba(150,105,65,.5)); transform: scale(1.08); } }
+.drawer-glow:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+@keyframes glow { 50% { box-shadow: 0 0 34px 12px rgba(233,223,200,.55); transform: scale(1.08); } }
+@keyframes glow-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .drawer-glow, .drawer-push img { animation: none; } .wardrobe { transition: none; } }
+/* modo ampliado: el lienzo sale del armario y ocupa su mitad, a la altura de la ventana */
+.studio.big .wardrobe { aspect-ratio: 720 / 1002; width: min(100%, calc(var(--avail) * .7186)); transition: none; filter: none; }
+.studio.big .canvas-tools { right: 12px; }
+.studio.big .stage-slot { inset: 0; width: 100%; height: 100%; box-shadow: 0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.6); }
+.studio.big .wardrobe-frame, .studio.big .door-hole { display: none; }
+.empty-hint { font-size: clamp(.7rem, 2.4vw, .95rem); padding: 0 .6rem; }
+@media (max-width: 960px) { .drawer-push { right: 50%; top: auto; bottom: 5%; margin: 0 -23px 0 0; } .drawer-wrap { width: min(100%, 560px); margin: 0 auto; } .drawer { aspect-ratio: 1200 / 991; } .drawer > img { position: static; width: 100%; height: auto; transform: none; } .drawer-floor { left: 10.12%; top: 11.66%; width: 79.59%; height: 70.45%; } .studio { --avail: calc(100vh - 120px); } .drawer-panel { margin-top: 0; top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 55vh; transform: translateY(105%); } .drawer-panel.open { transform: none; } .studio.drawer-open:not(.big) .stage-col { transform: none; } }
+
+/* iconos dentro del lienzo (arriba a la derecha) y barrita por prenda: solo el dibujo, sin cajas */
+.canvas-tools { position: absolute; top: 10px; right: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; }
+.piece-tools { position: absolute; z-index: 5; display: grid; gap: 8px; }
+.icon-btn { all: unset; box-sizing: border-box; display: inline-flex; cursor: pointer; color: var(--ink); opacity: .9; filter: drop-shadow(0 2px 4px #000); transition: opacity .15s, transform .15s; }
+.icon-btn img { width: 32px; height: 32px; object-fit: contain; display: block; filter: brightness(1.05); }
+.icon-btn.sm img { width: 30px; height: 30px; }
+@media (pointer: coarse) { .icon-btn.sm img { width: 38px; height: 38px; } }
+.icon-btn { position: relative; }
+.icon-btn img, .drawer-glow img { transform-origin: 50% 3%; }
+.icon-btn:hover:not(:disabled), .icon-btn:focus-visible { opacity: 1; }
+.icon-btn:hover:not(:disabled) img, .icon-btn:focus-visible img, .drawer-glow:hover img, .drawer-glow:focus-visible img { animation: hang 1.7s cubic-bezier(.3, .6, .4, 1) both; }
+@keyframes hang { 0% { transform: rotate(0); } 14% { transform: rotate(7deg); } 32% { transform: rotate(-5deg); } 50% { transform: rotate(3deg); } 68% { transform: rotate(-1.8deg); } 84% { transform: rotate(.8deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .icon-btn:hover:not(:disabled) img, .icon-btn:focus-visible img, .drawer-glow:hover img { animation: none; } }
+.icon-btn:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.wardrobe::before { content: ''; position: absolute; left: 20.73%; top: 22.2%; width: 58.36%; height: 70.34%; background: #0b0908; }
+.wardrobe .empty-hint { padding: 0 .6rem; }
+.studio.big .wardrobe .empty-hint { padding: 0 .6rem; }
+
+.studio:not(.zoomed):not(.big) .canvas-tools { opacity: 0; }
+.canvas-tools { transition: opacity .6s .6s; }
+.studio { overflow-x: clip; }
+
+/* ---- southern gothic ---- */
+.panel { position: relative; background: rgba(14, 13, 11, .78); padding: 1.4rem 1.7rem; }
+.welcome { position: relative; }
+.crucifix { display: block; width: 74px; margin: 0 auto .5rem; opacity: .85; }
+.horizon { display: none; position: fixed; z-index: -1; left: 2vw; bottom: 0; width: min(640px, calc((100vw - 380px) / 2 - 3vw)); height: auto; opacity: .55; pointer-events: none; }
+@media (min-width: 1000px) { .horizon { display: block; } }
+.margins { pointer-events: none; }
+.m-side { position: fixed; z-index: -1; top: 50%; width: clamp(110px, calc((100vw - 1100px) / 2 - 40px), 230px); height: auto; transform: translateY(-50%); opacity: .34; display: none; }
+.m-l { left: calc(50% - 550px - clamp(110px, calc((100vw - 1100px) / 2 - 40px), 230px) - 24px); }
+.m-r { right: calc(50% - 550px - clamp(110px, calc((100vw - 1100px) / 2 - 40px), 230px) - 24px); }
+@media (min-width: 1400px) { .m-side { display: block; } }
+.credits { max-width: 900px; margin: 2rem auto 1.2rem; padding: 0 1.25rem; text-align: center; font-size: .82rem; line-height: 1.4; color: var(--ink-dim); opacity: .75; }
+
+@media (prefers-reduced-motion: no-preference) { .crucifix { animation: glow-in 1.4s ease both; } }
+/* ajustes tras QA */
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+#root > main { width: 100%; flex: 1 0 auto; padding-top: 2.8rem; }
+#root > main.wide { padding-top: 14px; }
+.credits { margin-top: auto; padding-top: 2rem; opacity: .92; color: #b9ae96; }
+@media (max-width: 480px) { .auth .primary, .auth button { letter-spacing: .06em; font-size: .95rem; white-space: nowrap; } }
+
+/* tablones: filtros del armario */
+.chips button { background: linear-gradient(rgba(14,13,11,0), rgba(14,13,11,.25)), url('/gothic/planks.webp') center / 300px repeat, var(--bg); border-color: rgba(233,223,200,.28); box-shadow: inset 0 1px 0 rgba(233,223,200,.12), 0 2px 4px rgba(0,0,0,.5); }
+.chips button:hover { background: linear-gradient(rgba(14,13,11,0), rgba(14,13,11,.1)), url('/gothic/planks.webp') center / 300px repeat, var(--bg); }
+.chips button.on { background: linear-gradient(rgba(233,223,200,.06), rgba(14,13,11,0)), url('/gothic/planks.webp') center / 300px repeat, var(--bg); border-color: var(--ink); }
+/* tablones: tarjetas de prendas y calendario */
+.card, .day:not(.blank) { background: linear-gradient(rgba(14,13,11,.12), rgba(14,13,11,.42)), url('/gothic/planks.webp') center / 380px repeat, var(--bg); box-shadow: inset 0 1px 0 rgba(233,223,200,.1), 0 3px 8px rgba(0,0,0,.45); }
+.card.cut img { background: linear-gradient(rgba(14,13,11,.1), rgba(14,13,11,.35)), url('/gothic/planks.webp') center / 380px repeat; box-shadow: inset 0 0 18px rgba(0,0,0,.55); }
+/* tablones: formulario para anadir prendas */
+form.panel.row { background: linear-gradient(rgba(14,13,11,.1), rgba(14,13,11,.4)), url('/gothic/planks.webp') center / 420px repeat, var(--bg); box-shadow: inset 0 1px 0 rgba(233,223,200,.1), 0 3px 8px rgba(0,0,0,.45); }
+/* botones de tablon roto (generados por Gemini + tools/make_plank_buttons.py); el texto va encima, quemado */
+.auth button:not(.link), form.panel > button:not(.link), .row.between > button:not(.link), button.primary {
+  border: 0; border-radius: 0; background: url('/gothic/plank-1.webp') center / 100% 100% no-repeat; color: var(--ink); font-weight: 700; letter-spacing: .16em;
+  padding: .85rem 2.6rem; min-height: 3.1rem; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .8); filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .65)); transition: filter .2s, transform .2s;
+}
+.auth button.primary.primary { background-image: linear-gradient(rgba(154, 33, 51, .42), rgba(154, 33, 51, .42)), url('/gothic/plank-2.webp'); background-size: 100% 100%; }
+.auth button:not(.link):not(.primary):not(:last-of-type) { background-image: url('/gothic/plank-3.webp'); }
+form.panel > button:not(.link) { background-image: url('/gothic/plank-4.webp'); }
+.row.between > button:not(.link) { background-image: url('/gothic/plank-5.webp'); }
+.auth button:not(.link):not(:disabled):hover, form.panel > button:not(.link):not(:disabled):hover, .row.between > button:not(.link):hover, button.primary:not(:disabled):hover { border: 0; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .65)) brightness(1.25); transform: rotate(-.8deg); }
+@media (prefers-reduced-motion: reduce) { .auth button:hover, form.panel > button:hover, .row.between > button:hover { transform: none; } }
+
+.auth button:not(.link) { letter-spacing: .1em; font-size: 1rem; white-space: nowrap; padding-left: 1.6rem; padding-right: 1.6rem; }
+.auth button.primary.primary { -webkit-mask: url('/gothic/plank-2.webp') center / 100% 100% no-repeat; mask: url('/gothic/plank-2.webp') center / 100% 100% no-repeat; filter: none; }
+
+/* encaje bajo la cabecera, por detras de todo el contenido */
+.lace { position: sticky; top: var(--hdr-h, 110px); height: 0; z-index: -1; pointer-events: none; }
+.lace::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 36px; background: url('/gothic/lace-strip.webp') left top / auto 100% repeat-x; opacity: .72; }
+/* ---- encaje de fondo de la cabecera: sin caja, las letras se apoyan sobre el propio encaje ---- */
+.lace { display: none; }
+header { background: none; backdrop-filter: none; position: relative; overflow: visible; text-shadow: 0 0 6px #000, 0 0 14px #000, 0 1px 2px #000; }
+header::before { content: ''; position: absolute; inset: 0 0 -6px; z-index: -1; background: url('/gothic/lace-strip.webp') center top / auto 100% repeat-x; opacity: .26; pointer-events: none; }
+.sky { z-index: -2; }
+/* panel de anadir prendas = tablon roto; su boton es un boton normal */
+form.panel.row { border: 0; background: url('/gothic/plank-3.webp') center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .6)); padding: 2.2rem 3.4rem; margin-bottom: 1.6rem; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .7); }
+form.panel.row > button.plain { background: rgba(14, 13, 11, .55); border: 1px solid var(--line); color: var(--ink); filter: none; font-weight: 400; letter-spacing: .12em; min-height: 0; padding: .4rem 1.4rem; text-shadow: none; transform: none; }
+form.panel.row > button.plain:hover:not(:disabled) { border-color: var(--ink); filter: none; transform: none; }
+/* campos del formulario alineados sobre el tablon */
+form.panel.row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: .5rem 1.2rem; align-items: end; padding: 2.4rem 3.8rem 2.2rem; }
+form.panel.row > label { min-width: 0; }
+form.panel.row input:not([type='checkbox']) { box-sizing: border-box; height: 2.6rem; width: 100%; margin: 0; }
+form.panel.row input[type='file'] { padding: 0 .4rem; line-height: 2.6rem; overflow: hidden; }
+form.panel.row input[type='file']::file-selector-button { height: 1.9rem; margin: 0 .5rem 0 0; vertical-align: middle; }
+form.panel.row label.check { display: flex; align-items: center; gap: .5rem; height: 2.6rem; white-space: nowrap; }
+form.panel.row > button.plain { grid-column: 1; justify-self: start; }
+@media (max-width: 760px) { form.panel.row { grid-template-columns: 1fr; padding: 2rem 2.2rem; } form.panel.row > button.plain { grid-column: 1; } }
+form.panel.row input[type='file'] { line-height: normal; padding: 0 .5rem; display: flex; align-items: center; font-size: .85rem; }
+form.panel.row input[type='file']::file-selector-button { height: auto; padding: .3rem .7rem; margin: 0 .6rem 0 0; font-size: .85rem; line-height: 1.2; }
+/* campos como huecos tallados en la madera, casilla de hueso */
+form.panel.row input:not([type='checkbox']) { background: rgba(28, 18, 11, .38); border: 1px solid rgba(233, 223, 200, .22); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .45), 0 1px 0 rgba(233, 223, 200, .08); color: var(--ink); }
+form.panel.row input:not([type='checkbox']):focus { outline: none; border-color: rgba(233, 223, 200, .55); background: rgba(28, 18, 11, .5); }
+form.panel.row input::placeholder { color: rgba(233, 223, 200, .55); }
+form.panel.row input[type='checkbox'] { appearance: none; -webkit-appearance: none; width: 1.3rem; height: 1.3rem; margin: 0; flex: none; background: rgba(28, 18, 11, .38); border: 1px solid rgba(233, 223, 200, .45); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .45); display: grid; place-content: center; cursor: pointer; }
+form.panel.row input[type='checkbox']::after { content: ''; width: .62rem; height: .32rem; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+form.panel.row input[type='checkbox']:checked::after { opacity: 1; }
+form.panel.row input[type='file']::file-selector-button { background: rgba(14, 13, 11, .45); border: 1px solid rgba(233, 223, 200, .3); color: var(--ink); font-family: var(--caps); letter-spacing: .08em; }
+/* campos sin caja: solo una linea de hueso, como escritos sobre el tablon */
+form.panel.row input:not([type='checkbox']) { background: transparent; border: 0; border-bottom: 1px solid rgba(233, 223, 200, .6); box-shadow: none; border-radius: 0; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); }
+form.panel.row input:not([type='checkbox']):focus { background: transparent; border-bottom-color: var(--ink); }
+form.panel.row input[type='checkbox'] { background: transparent; box-shadow: none; border-radius: 0; }
+form.panel.row input[type='file'] { padding-left: 0; }
+form.panel.row input[type='file']::file-selector-button { background: transparent; border: 1px solid rgba(233, 223, 200, .6); text-shadow: 0 1px 3px #000; }
+form.panel.row > button.plain { background: transparent; border: 1px solid rgba(233, 223, 200, .6); text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); }
+/* campos oscuros, madera quemada: marron casi negro con borde de hueso fino */
+form.panel.row input:not([type='checkbox']) { background: rgba(18, 11, 6, .72); border: 1px solid rgba(233, 223, 200, .3); border-radius: 0; box-shadow: inset 0 2px 8px rgba(0, 0, 0, .7); text-shadow: none; padding-left: .7rem; }
+form.panel.row input:not([type='checkbox']):focus { background: rgba(18, 11, 6, .82); border-color: rgba(233, 223, 200, .6); }
+form.panel.row input[type='checkbox'] { background: rgba(18, 11, 6, .72); border: 1px solid rgba(233, 223, 200, .4); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .7); }
+form.panel.row input[type='file']::file-selector-button { background: rgba(8, 5, 3, .55); border: 1px solid rgba(233, 223, 200, .35); text-shadow: none; }
+form.panel.row > button.plain { background: rgba(18, 11, 6, .72); border: 1px solid rgba(233, 223, 200, .3); box-shadow: inset 0 2px 8px rgba(0, 0, 0, .7); text-shadow: none; }
+/* bordes irregulares, como tallados a mano; el selector de archivos sin caja doble */
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { border: 0; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .16), inset 0 3px 10px rgba(0, 0, 0, .75); }
+form.panel.row label:nth-of-type(2) input { clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); }
+form.panel.row label:nth-of-type(3) input { clip-path: polygon(1% 0, 37% 4%, 70% 0, 99% 3%, 100% 48%, 98% 100%, 55% 96%, 20% 100%, 0 94%, 2% 50%); }
+form.panel.row > button.plain { clip-path: polygon(0 4%, 22% 0, 64% 5%, 100% 0, 99% 55%, 100% 100%, 58% 94%, 18% 100%, 1% 96%); }
+form.panel.row input[type='file'] { background: transparent; border: 0; box-shadow: none; padding: 0; clip-path: none; }
+form.panel.row input[type='file']::file-selector-button { background: rgba(18, 11, 6, .72); height: 2.6rem; padding: 0 1.1rem; margin: 0 .8rem 0 0; clip-path: polygon(0 5%, 18% 0, 55% 4%, 100% 0, 99% 50%, 100% 100%, 60% 95%, 20% 100%, 1% 94%); }
+form.panel.row input[type='checkbox'] { border: 0; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .35), inset 0 2px 5px rgba(0, 0, 0, .7); clip-path: polygon(0 8%, 12% 0, 100% 6%, 96% 100%, 8% 94%); }
+/* version mas clara: madera calida translucida */
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button, form.panel.row input[type='checkbox'] { background: rgba(120, 88, 58, .38); }
+form.panel.row input:not([type='checkbox']):not([type='file']):focus { background: rgba(120, 88, 58, .5); }
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .28), inset 0 2px 6px rgba(0, 0, 0, .4); }
+form.panel.row input::placeholder { color: rgba(233, 223, 200, .7); }
+/* tono del encaje: hueso grisaceo */
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button, form.panel.row input[type='checkbox'] { background: rgba(205, 192, 163, .3); }
+form.panel.row input:not([type='checkbox']):not([type='file']):focus { background: rgba(205, 192, 163, .4); }
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 2px 6px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .6); }
+form.panel.row input::placeholder { color: rgba(245, 238, 220, .85); }
+/* aun mas cerca del tono del encaje */
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button, form.panel.row input[type='checkbox'] { background: rgba(214, 202, 174, .5); }
+form.panel.row input:not([type='checkbox']):not([type='file']):focus { background: rgba(214, 202, 174, .6); }
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); }
+form.panel.row input::placeholder { color: #fff7e4; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); }
+/* selector de fotos mas pequeno */
+form.panel.row { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+form.panel.row input[type='file'] { font-size: .72rem; height: 2.6rem; }
+form.panel.row input[type='file']::file-selector-button { height: 2rem; padding: 0 .7rem; margin-right: .5rem; font-size: .72rem; }
+form.panel.row > button.plain { white-space: nowrap; width: max-content; grid-column: 1 / 3; padding: .55rem 2rem; min-height: 0; }
+form.panel.row { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); }
+/* formulario petite y centrado */
+form.panel.row { max-width: 720px; margin: 0 auto 1.6rem; padding: 1.7rem 3rem 1.5rem; gap: .35rem 1rem; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1fr); font-size: .85rem; }
+form.panel.row label { font-size: .82rem; }
+form.panel.row input:not([type='checkbox']) { height: 2.2rem; }
+form.panel.row input[type='file'] { height: 2.2rem; }
+form.panel.row input[type='file']::file-selector-button { height: 1.7rem; }
+form.panel.row > button.plain { grid-column: 1 / -1; justify-self: center; margin-top: .6rem; padding: .4rem 1.6rem; font-size: .9rem; }
+@media (max-width: 760px) { form.panel.row { grid-template-columns: 1fr; padding: 1.6rem 2rem; } }
+/* tablon como antes (ancho completo); solo los campos petite y centrados dentro */
+form.panel.row { max-width: none; margin: 0 0 1.6rem; padding: 2.4rem 3.8rem 2.2rem; grid-template-columns: repeat(3, minmax(0, 15rem)); justify-content: center; column-gap: 1.2rem; }
+@media (max-width: 900px) { form.panel.row { grid-template-columns: 1fr; padding: 1.8rem 2.2rem; } }
+
+/* formulario en una sola fila, con el mismo aire arriba y abajo contando el titulo del campo */
+form.panel.row { grid-template-columns: 1.1fr 1fr 1fr auto; column-gap: 1.2rem; row-gap: 0; align-items: end; padding: 2.6rem 3.8rem; max-width: none; }
+form.panel.row > button.plain { grid-column: 4; grid-row: 1; margin: 0; width: auto; height: 2.2rem; padding: 0 1.4rem; justify-self: stretch; align-self: end; }
+@media (max-width: 900px) { form.panel.row { grid-template-columns: 1fr; row-gap: .6rem; padding: 2rem 2.2rem; } form.panel.row > button.plain { grid-column: 1; grid-row: auto; } }
+form.panel.row { padding-top: 2.1rem; padding-bottom: 3.1rem; }
+form.panel.row { padding-top: 2rem; padding-bottom: 4.4rem; }
+/* selector de archivos = un campo mas, mismo alto y ancho, sin caja dentro de otra */
+form.panel.row { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+form.panel.row input[type='file'] { box-sizing: border-box; width: 100%; height: 2.2rem; padding: 0 .6rem; display: flex; align-items: center; font-size: .72rem; line-height: 1; background: rgba(214, 202, 174, .5); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 2px 6px rgba(0, 0, 0, .3); clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); overflow: hidden; }
+form.panel.row input[type='file']::file-selector-button { background: transparent; box-shadow: none; clip-path: none; border: 0; border-right: 1px solid rgba(233, 223, 200, .4); height: 100%; padding: 0 .7rem 0 0; margin: 0 .6rem 0 0; font-size: .72rem; border-radius: 0; }
+/* filtros: piezas irregulares del mismo tono hueso que los campos del formulario */
+.chips { gap: .7rem; margin: 1.4rem 0 1.4rem; }
+.chips button { background: rgba(214, 202, 174, .22); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .3), inset 0 2px 5px rgba(0, 0, 0, .3); color: var(--ink); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .8); padding: .4rem 1.1rem; font-size: .9rem; letter-spacing: .12em; clip-path: polygon(0 8%, 6% 0, 52% 5%, 100% 0, 99% 55%, 100% 100%, 55% 94%, 14% 100%, 1% 92%); transition: background .15s; }
+.chips button:nth-child(2n) { clip-path: polygon(1% 0, 40% 6%, 94% 0, 100% 10%, 98% 60%, 100% 96%, 60% 100%, 20% 93%, 0 100%, 2% 45%); }
+.chips button:nth-child(3n) { clip-path: polygon(0 4%, 30% 0, 70% 6%, 99% 2%, 100% 90%, 72% 100%, 28% 95%, 3% 100%); }
+.chips button:hover { background: rgba(214, 202, 174, .36); }
+.chips button.on { background: rgba(214, 202, 174, .5); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .5), inset 0 2px 5px rgba(0, 0, 0, .25); }
+/* filtros como tablones rotos pequenos */
+.chips { gap: .5rem .4rem; }
+.chips button, .chips button:nth-child(n) { clip-path: none; background: url('/gothic/plank-6.webp') center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); padding: .7rem 1.7rem; min-height: 2.6rem; }
+.chips button:nth-child(2n) { background-image: url('/gothic/plank-7.webp'); }
+.chips button:nth-child(3n) { background-image: url('/gothic/plank-8.webp'); }
+.chips button:nth-child(5n) { background-image: url('/gothic/plank-5.webp'); }
+.chips button:hover { background-color: transparent; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)) brightness(1.25); }
+.chips button.on { background-color: transparent; box-shadow: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)) brightness(1.5) saturate(1.2); }
+
+/* filtro: un tablon que despliega la lista */
+.filter { position: relative; display: inline-block; margin: 1.4rem 0; z-index: 5; }
+.filter-btn { border: 0; background: url('/gothic/plank-6.webp') center / 100% 100% no-repeat; color: var(--ink); font-family: var(--caps); letter-spacing: .16em; font-size: .95rem; text-transform: uppercase; padding: .75rem 2.2rem; min-width: 11rem; min-height: 2.8rem; cursor: pointer; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .8); transition: filter .15s; }
+.filter-btn:hover { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6)) brightness(1.2); }
+.filter-btn span { margin-left: .5rem; font-size: .8em; }
+.filter-menu { position: absolute; top: calc(100% + .3rem); left: 0; min-width: 100%; margin: 0; padding: .5rem .4rem; list-style: none; background: rgba(14, 13, 11, .96); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .25), 0 8px 18px rgba(0, 0, 0, .7); clip-path: polygon(0 3%, 8% 0, 60% 2%, 100% 0, 99% 55%, 100% 100%, 50% 98%, 10% 100%, 1% 96%); }
+.filter-menu button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: .45rem 1.2rem; cursor: pointer; font-family: var(--caps); letter-spacing: .14em; font-size: .88rem; text-transform: uppercase; color: var(--ink); opacity: .8; }
+.filter-menu button:hover, .filter-menu button:focus-visible { background: rgba(214, 202, 174, .22); opacity: 1; }
+.filter-menu button.on { opacity: 1; background: rgba(214, 202, 174, .38); }
+/* filtro en hueso, como los campos del formulario */
+.filter-btn { background: rgba(214, 202, 174, .4); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .45), inset 0 2px 6px rgba(0, 0, 0, .3); filter: none; min-width: 10rem; min-height: 2.2rem; padding: .45rem 1.6rem; font-size: .9rem; clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); }
+.filter-btn:hover { background: rgba(214, 202, 174, .52); filter: none; }
+.filter { margin: 1.4rem 0 1.2rem; }
+/* filtro: tablon mas claro */
+.filter-btn { background: linear-gradient(rgba(214, 202, 174, .22), rgba(214, 202, 174, .22)), url('/gothic/plank-6.webp') center / 100% 100% no-repeat; background-blend-mode: normal; box-shadow: none; clip-path: none; min-width: 11rem; min-height: 2.8rem; padding: .75rem 2.2rem; font-size: .95rem; filter: brightness(1.45) saturate(1.1) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter-btn:hover { background: linear-gradient(rgba(214, 202, 174, .22), rgba(214, 202, 174, .22)), url('/gothic/plank-6.webp') center / 100% 100% no-repeat; filter: brightness(1.7) saturate(1.1) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter { margin: 1.4rem 0; }
+.filter-btn, .filter-btn:hover { background: url('/gothic/plank-6.webp') center / 100% 100% no-repeat; }
+.filter-btn { filter: brightness(1.6) saturate(1.1) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter-btn:hover { filter: brightness(1.85) saturate(1.1) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter-btn { filter: brightness(1.6) saturate(.45) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter-btn:hover { filter: brightness(1.85) saturate(.45) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter-btn { filter: brightness(1.6) saturate(.78) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter-btn:hover { filter: brightness(1.85) saturate(.78) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+/* prendas: tablillas de bordes irregulares, sin cuadrado dentro del cuadrado */
+.card { border: 0; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .14), inset 0 0 26px rgba(0, 0, 0, .55); padding: 1.1rem .9rem 1rem; clip-path: polygon(0 1.5%, 4% 0, 38% 1%, 71% 0, 100% 1.8%, 99% 38%, 100% 74%, 98.5% 100%, 62% 99%, 27% 100%, 1.5% 98.8%, 0 62%, 1% 30%); }
+.card:nth-child(2n) { clip-path: polygon(1% 0, 33% 1.4%, 68% 0, 99% 1%, 100% 46%, 98.6% 99%, 70% 100%, 33% 98.6%, 0 100%, 1.4% 55%); }
+.card:nth-child(3n) { clip-path: polygon(0 0, 29% 1.2%, 60% 0, 97% 1.6%, 100% 35%, 99% 70%, 100% 99%, 64% 98.4%, 30% 100%, 3% 99%, 0 66%, 1.2% 33%); }
+.card:nth-child(5n) { clip-path: polygon(2% 0, 45% 1.6%, 96% 0, 100% 3%, 98.8% 52%, 100% 97%, 55% 100%, 14% 98.6%, 0 99%, 1% 48%); }
+.card.cut img { background: none; box-shadow: none; }
+.card:hover { box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 0 26px rgba(0, 0, 0, .45); }
+/* detallitos en las esquinas de las tarjetas (crucifijo, herradura, craneo) */
+.card { position: relative; }
+.card::before, .card::after { content: ''; position: absolute; pointer-events: none; background: center / contain no-repeat; opacity: .5; filter: drop-shadow(0 1px 2px #000); }
+.card::before { top: 9px; left: 11px; width: 20px; height: 22px; background-image: url('/gothic/crucifix.webp'); }
+.card:nth-child(2n)::before { left: auto; right: 11px; width: 24px; height: 26px; background-image: url('/gothic/horseshoe.webp'); transform: rotate(14deg); }
+.card:nth-child(3n)::before { left: 11px; right: auto; width: 30px; height: 26px; background-image: url('/gothic/skull.webp'); transform: none; }
+.card:nth-child(3n+1)::after { bottom: 9px; right: 11px; width: 18px; height: 20px; background-image: url('/gothic/crucifix.webp'); }
+.card:nth-child(4n+2)::after { bottom: 9px; left: 11px; width: 22px; height: 24px; background-image: url('/gothic/horseshoe.webp'); transform: rotate(-20deg); }
+.card .cut, .card > * { position: relative; z-index: 1; }
+.card:hover::before, .card:hover::after { opacity: .8; }
+/* charms: mas grandes, asomando por las esquinas, que cuelgan y se balancean al pasar el cursor */
+.card { clip-path: none; overflow: visible; }
+.card::before, .card::after { opacity: .92; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .8)) brightness(1.15); transform-origin: 50% 8%; z-index: 2; }
+.card::before { top: -8px; left: 8px; width: 40px; height: 44px; transform: rotate(-8deg); }
+.card:nth-child(2n)::before { top: -8px; right: 8px; left: auto; width: 46px; height: 50px; transform: rotate(10deg); }
+.card:nth-child(3n)::before { top: -8px; left: 8px; right: auto; width: 56px; height: 48px; transform: rotate(-6deg); }
+.card:nth-child(3n+1)::after { bottom: -10px; right: 10px; width: 36px; height: 40px; transform: rotate(8deg); }
+.card:nth-child(4n+2)::after { bottom: -10px; left: 10px; width: 44px; height: 48px; transform: rotate(-14deg); }
+.card:hover::before, .card:hover::after { opacity: 1; animation: hang 1.7s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .card:hover::before, .card:hover::after { animation: none; } }
+/* con charms que asoman no se puede recortar la tarjeta: bordes irregulares con radios desiguales */
+.card, .card:nth-child(n) { clip-path: none; border-radius: 3px 9px 4px 11px / 8px 3px 10px 4px; }
+.card:nth-child(2n) { border-radius: 10px 3px 12px 4px / 4px 9px 3px 8px; }
+.card:nth-child(3n) { border-radius: 4px 12px 3px 9px / 10px 4px 8px 3px; }
+.card:nth-child(5n) { border-radius: 9px 4px 3px 12px / 3px 10px 4px 9px; }
+
+/* las prendas dentro de un cajon de madera que crece con el contenido */
+.drawer-frame { border: 62px solid transparent; border-image: url('/drawer-box.webp') 115 115 115 115 fill / 62px stretch; padding: .4rem .6rem 1.2rem; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .6)); margin-top: .6rem; }
+.drawer-frame .grid { margin: 0; }
+@media (max-width: 700px) { .drawer-frame { border-width: 34px; border-image-width: 34px; padding: 0 .2rem .6rem; } }
