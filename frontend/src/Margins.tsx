@@ -1,7 +1,7 @@
 // Decoracion southern gothic en los margenes (solo pantallas anchas). Imagenes en tinta hueso, ver README.
 type View = 'login' | 'closet' | 'studio' | 'looks' | 'planner'
 const SIDES: Partial<Record<View, { l?: string; r?: string }>> = {
-  login: { l: 'horseshoe', r: 'skull' },
+  login: { r: 'skull' },
   closet: { l: 'skull', r: 'horseshoe' },
   looks: { l: 'hands', r: 'horseshoe' },
   planner: { l: 'heart' },
