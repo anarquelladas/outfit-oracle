@@ -72,6 +72,18 @@ mixed = mixed * (1 - np.clip(spots, 0, .25)[..., None] * mask)
 poly = np.array([(318, 66), (1562, 58), (1888, 772), (1876, 948), (110, 958), (46, 792), (128, 520)], np.int32)
 alpha = np.zeros((H, W), np.float32); cv2.fillPoly(alpha, [poly], 1.0)
 alpha = gaussian_filter(alpha, 1.2)
+# la espuma blanca del museo en el borde (a la derecha de los pomos y abajo) se quita: pixeles claros y poco saturados pegados al contorno
+hsv = cv2.cvtColor(np.clip(mixed, 0, 255).astype(np.uint8), cv2.COLOR_RGB2HSV)
+foam = ((hsv[..., 2] > 135) & (hsv[..., 1] < 75)).astype(np.uint8)
+inner = np.zeros((H, W), np.uint8); cv2.fillPoly(inner, [poly], 1); inner = cv2.erode(inner, np.ones((31, 31), np.uint8))
+n, lab, stats, _ = cv2.connectedComponentsWithStats(foam, connectivity=8)
+keep = np.zeros((H, W), np.uint8)
+for i in range(1, n):  # solo las manchas grandes que tocan el borde del recorte (la espuma), no los brillos de los pomos
+    comp = lab == i
+    if stats[i, cv2.CC_STAT_AREA] > 700 and (comp & (inner == 0)).any():
+        keep[comp] = 1
+foam = cv2.dilate(keep, np.ones((7, 7), np.uint8))
+alpha = alpha * (1 - np.clip(gaussian_filter(foam.astype(np.float32), 1.0), 0, 1))
 # el halo verde del lado izquierdo es del recorte original: se apaga
 m = np.clip(mixed, 0, 255)
 green = (m[..., 1] > m[..., 0] + 12) & (m[..., 1] > m[..., 2] + 12)
