@@ -147,7 +147,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .drawer-panel.open { transform: none; pointer-events: auto; }
 .drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 7%; top: 50%; width: 50px; height: 50px; margin-top: -25px; display: grid; place-items: center; cursor: pointer; filter: drop-shadow(0 2px 6px #000); }
 .drawer-push img { width: 30px; height: 30px; object-fit: contain; display: block; filter: brightness(1.05); opacity: .9; animation: tap 1.3s ease-in-out infinite; }
-@keyframes tap { 50% { transform: scale(1.18); } }
+@keyframes tap { 50% { transform: translate(-50%, -50%) scale(1.15); } }
 .drawer-push:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .drawer-wrap { position: relative; }
 .why { max-width: 560px; text-align: center; margin: 1rem auto 0; }
@@ -528,7 +528,7 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 .drawer-push img { width: 30px; height: 30px; }
 /* movil: el boton del cajon va justo debajo del armario, no en la tira de iconos */
 @media (max-width: 700px) {
-  .tool-drawer { display: none; }
+  .tool-drawer { display: grid; }
   .drawer-glow { position: static; display: block; margin: 1rem auto .5rem; left: auto; bottom: auto; top: auto; animation: plaque-glow 2.8s ease-in-out infinite; }
   .credits { padding-bottom: 1.5rem; }
 }
@@ -576,3 +576,18 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
   .drawer-panel { opacity: 1; transform: translate(-50%, 105%); transition: transform .6s cubic-bezier(.65, 0, .25, 1), visibility 0s linear .6s; }
   .drawer-panel.open { opacity: 1; transform: translate(-50%, 0); transition: transform .6s cubic-bezier(.65, 0, .25, 1), visibility 0s; }
 }
+/* boton del cajon arriba, solo en movil, parpadeando para que se vea */
+.tool-drawer { display: none; }
+@media (max-width: 700px) {
+  .tool-drawer { display: grid; }
+  .tool-drawer.blink { border-radius: 50%; animation: drawer-blink 1.5s ease-in-out infinite; }
+  .drawer-glow { display: none; }
+}
+@keyframes drawer-blink { 0%, 100% { box-shadow: 0 0 0 0 rgba(233, 223, 200, 0); opacity: .75; transform: scale(1); } 50% { box-shadow: 0 0 14px 5px rgba(233, 223, 200, .55); opacity: 1; transform: scale(1.14); } }
+/* el tirador ilumina y es el boton de cerrar; el simbolo (destello) queda alrededor */
+.drawer-push, .drawer-push:hover { border-radius: 12px; background: none; box-shadow: none; margin: 0; filter: none; overflow: visible; }
+.drawer-push::before { content: ''; position: absolute; inset: -4px; border-radius: 14px; box-shadow: 0 0 14px 3px rgba(233, 223, 200, .45); animation: handle-glow 1.7s ease-in-out infinite; pointer-events: none; }
+.drawer-push img { position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; max-width: none; transform: translate(-50%, -50%); opacity: .5; pointer-events: none; z-index: -1; filter: brightness(1.9) drop-shadow(0 0 4px #000); animation: tap 1.7s ease-in-out infinite; }
+@keyframes handle-glow { 50% { box-shadow: 0 0 26px 8px rgba(233, 223, 200, .8); } }
+@media (min-width: 701px) { .drawer-push, .drawer-push:hover { right: -1%; left: auto; top: 50%; bottom: auto; width: 9%; height: 25%; transform: translateY(-50%); } }
+@media (max-width: 700px) { .drawer-push, .drawer-push:hover { left: 50%; right: auto; top: 0; bottom: auto; width: 36%; height: 14%; transform: translateX(-50%); } }

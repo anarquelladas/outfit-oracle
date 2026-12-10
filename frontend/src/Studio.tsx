@@ -278,6 +278,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
                 <button className="icon-btn" title={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-label={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-pressed={big} onClick={() => setBig((b) => !b)}>{big ? ICONS.shrink : ICONS.expand}</button>
               </div>
               <div className="canvas-tools" role="toolbar" aria-label="Studio tools">
+                <button className={`icon-btn tool-drawer${showDrawer ? '' : ' blink'}`} title={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-label={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-pressed={showDrawer} onClick={() => setDrawerOpen(!showDrawer)}>{ICONS.drawer}</button>
                 <button className="icon-btn" title="Background" aria-label="Background" onClick={() => setModal('bg')}>{ICONS.background}</button>
                 <button className="icon-btn" title="The oracle" aria-label="The oracle" onClick={() => setModal('oracle')}>{ICONS.oracle}</button>
                 <button className="icon-btn" title={editing ? 'Edit look' : 'Save look'} aria-label={editing ? 'Edit look' : 'Save look'} onClick={() => setModal('save')}>{ICONS.save}</button>
