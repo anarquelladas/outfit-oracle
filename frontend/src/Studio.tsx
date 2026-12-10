@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { Image as KImage, Layer, Stage, Transformer } from 'react-konva'
 import type Konva from 'konva'
 import * as api from './api'
@@ -72,6 +72,25 @@ const SLOTS: Record<string, [number, number][]> = {
   outerwear: [[360, 230]], top: [[360, 235]], dress: [[360, 330]], bottom: [[360, 470]], shoes: [[360, 635]], accessory: [[610, 190], [610, 340], [110, 190], [110, 340]],
 }
 
+function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null
+    ref.current?.querySelector<HTMLElement>('input, select, .swatch')?.focus()
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    addEventListener('keydown', key)
+    return () => { removeEventListener('keydown', key); prev?.focus() }
+  }, [onClose])
+  return (
+    <div className="modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="modal panel" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
+        <div className="modal-head"><h2>{title}</h2><button className="link" onClick={onClose}>close</button></div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export default function Studio({ garments, outfits, editId, onSaved, reload }: { garments: Garment[]; outfits: Outfit[]; editId: number | null; onSaved: () => void; reload: () => void }) {
   const editing = outfits.find((o) => o.id === editId) ?? null
   const uid = useRef(1)
@@ -86,6 +105,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [occasion, setOccasion] = useState('')
   const [weather, setWeather] = useState('')
   const [why, setWhy] = useState('')
+  const [modal, setModal] = useState<null | 'bg' | 'oracle' | 'save'>(null)
+  const closeModal = useCallback(() => setModal(null), [])
   const stage = useRef<Konva.Stage>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState(S)
@@ -166,7 +187,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
         const [x, y] = slots[k % slots.length]
         next.push({ uid: uid.current++, garment_id: id, x, y, scale: startScale(g), rotation: 0, flip_x: false })
       }
-      setItems(next); setSel(null)
+      setItems(next); setSel(null); setModal(null)
     } catch (e) { setErr(e instanceof Error ? e.message : 'The oracle is silent') } finally { setBusy(false) }
   }
 
@@ -175,15 +196,45 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   return (
     <section className="studio">
       <div className="stage-col">
-        <div ref={wrap} className="stage-wrap" style={{ height: size }} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
-          <Stage ref={stage} width={size} height={size} scaleX={size / S} scaleY={size / S} onMouseDown={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }} onTouchStart={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }}>
-            <Layer>
-              <KImage name="bg" image={canvas} width={S} height={S} />
-              {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} /> : null })}
-            </Layer>
-          </Stage>
-          {items.length === 0 && <p className="empty-hint caps">drag pieces here, or tap them below</p>}
-          <Doors />
+        <div className="mini-bar" role="toolbar" aria-label="Studio tools">
+          <button className="mini" onClick={() => setModal('bg')}>background</button>
+          <button className="mini" onClick={() => setModal('oracle')}>the oracle</button>
+          <button className="mini" onClick={() => setModal('save')}>{editing ? 'edit look' : 'save look'}</button>
+        </div>
+        <div className="wardrobe">
+          <div className="stage-slot">
+            <div ref={wrap} className="stage-wrap" style={{ height: size }} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+              <Stage ref={stage} width={size} height={size} scaleX={size / S} scaleY={size / S} onMouseDown={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }} onTouchStart={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }}>
+                <Layer>
+                  <KImage name="bg" image={canvas} width={S} height={S} />
+                  {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} /> : null })}
+                </Layer>
+              </Stage>
+              {items.length === 0 && <p className="empty-hint caps">drag pieces here, or tap them in the drawer</p>}
+            </div>
+            <Doors />
+          </div>
+          <img className="wardrobe-frame" src="/wardrobe-frame.webp" alt="" aria-hidden="true" draggable={false} />
+        </div>
+      </div>
+
+      <aside className="side-col">
+        <div className="drawer-wrap">
+          {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
+          <div className="drawer">
+            <img src="/drawer.webp" alt="" aria-hidden="true" draggable={false} />
+            <div className="drawer-floor">
+              <ul className="tray">
+                {garments.map((g) => (
+                  <li key={g.id} data-cat={g.category || 'other'}>
+                    <button title={[g.color, g.category].filter(Boolean).join(' ')} draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
+                      <img src={api.uploadUrl(g.image)} alt="" draggable={false} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
         <div className="toolbar" role="toolbar" aria-label="Selected piece">
           <button disabled={!selected} onClick={() => move('front')}>to front</button>
@@ -194,27 +245,11 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
           <button disabled={!selected} onClick={remove}>remove</button>
         </div>
         <p className="small">Drag to move · corners to resize · round handle to rotate · Delete removes the selected piece.</p>
-      </div>
+        {why && <p className="why">“{why}”</p>}
+      </aside>
 
-      <aside className="side-col">
-        <div className="drawer-wrap">
-          <h2>Closet</h2>
-          {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
-          <div className="drawer"><div className="drawer-in">
-          <ul className="tray">
-            {garments.map((g) => (
-              <li key={g.id} data-cat={g.category || 'other'}>
-                <button title={[g.color, g.category].filter(Boolean).join(' ')} draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
-                  <img src={api.uploadUrl(g.image)} alt="" draggable={false} />
-                </button>
-              </li>
-            ))}
-          </ul>
-          </div></div>
-        </div>
-
-        <details className="panel bg-panel">
-          <summary><h2>Background</h2></summary>
+      {modal === 'bg' && (
+        <Modal title="Background" onClose={closeModal}>
           <div className="swatches">
             {thumbs.map((t) => <button key={t.id} className={`swatch ${bg.kind === 'preset' && bg.value === t.id ? 'on' : ''}`} style={{ backgroundImage: `url(${t.url})` }} title={t.label} aria-label={t.label} aria-pressed={bg.kind === 'preset' && bg.value === t.id} onClick={() => setBg({ kind: 'preset', value: t.id })} />)}
           </div>
@@ -223,20 +258,22 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             <input type="color" value={bg.kind === 'color' ? bg.value : '#171511'} onChange={(e) => setBg({ kind: 'color', value: e.target.value })} aria-label="Custom background colour" />
             <code>{bg.kind === 'color' ? bg.value : 'pick one'}</code>
           </label>
-        </details>
+        </Modal>
+      )}
 
-        <div className="panel">
-          <h2>The oracle</h2>
+      {modal === 'oracle' && (
+        <Modal title="The oracle" onClose={closeModal}>
           <div className="row">
             <label>Occasion<input value={occasion} onChange={(e) => setOccasion(e.target.value)} placeholder="dinner, interview…" /></label>
             <label>Weather<input value={weather} onChange={(e) => setWeather(e.target.value)} placeholder="rainy, 12°C" /></label>
           </div>
-          <button disabled={busy || occasion.trim().length < 2} onClick={ask}>Compose it for me</button>
-          {why && <p className="why">“{why}”</p>}
-        </div>
+          {err && <p className="error" role="alert">{err}</p>}
+          <button disabled={busy || occasion.trim().length < 2} onClick={ask}>{busy ? 'Consulting…' : 'Compose it for me'}</button>
+        </Modal>
+      )}
 
-        <div className="panel">
-          <h2>{editing ? 'Edit look' : 'Save look'}</h2>
+      {modal === 'save' && (
+        <Modal title={editing ? 'Edit look' : 'Save look'} onClose={closeModal}>
           <label>Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label>Tags<input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="goth, party, winter" /></label>
           {err && <p className="error" role="alert">{err}</p>}
@@ -246,8 +283,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             <button disabled={items.length === 0} onClick={download}>PNG ↓</button>
             <button className="link" onClick={clear}>Clear</button>
           </div>
-        </div>
-      </aside>
+        </Modal>
+      )}
     </section>
   )
 }

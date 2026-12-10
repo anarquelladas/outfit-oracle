@@ -48,7 +48,7 @@ Font: Billa Mount. Part of my portfolio.
 
 ## Credits
 
-Studio photos (CC0): the wardrobe doors that open over the canvas are a crop of *Wardrobe* by the Herter Brothers (1875-83), The Metropolitan Museum of Art Open Access, via Wikimedia Commons; the drawer wood is a crop of *16 wood samples* (CC0, Wikimedia Commons), darkened. The drawer lining is a crop of a wallpaper sample with fleurs-de-lis (Papierbehangsel met ruitpatroon met Franse lelies en bloemetjes, BK-2001-21, Rijksmuseum, CC0, via Wikimedia Commons), toned down to a sepia.
+Studio photos: the painted wardrobe whose doors open over the canvas is *Kleiderschrank Oberjettingen* (public domain, Wikimedia Commons); the drawer is *Drawer (AM 648112)* from the Australian Museum (CC BY 4.0, Wikimedia Commons), retouched (background and label removed, one knob cloned) and lined with a wallpaper sample, *Papierbehangsel met ruitpatroon met Franse lelies en bloemetjes* (BK-2001-21, Rijksmuseum, CC0), toned to sepia. Scripts: `tools/make_wardrobe.py` and `tools/make_drawer.py`.
 Background removal model: U²-Net (Qin et al., Apache-2.0), small variant (`u2netp`) distributed by the rembg project.
 
 Sample garments in the demo closet (`backend/demo_garments/`, a gothic selection: mourning gowns, corsets, capes, boots, gloves and rings) are museum photographs from The Metropolitan Museum of Art Open Access collection and the J. Paul Getty Museum (both CC0), via Wikimedia Commons, with their backgrounds removed by the app itself. The exact files are listed in `backend/demo_garments/manifest.json`.
