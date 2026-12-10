@@ -147,10 +147,9 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .mini-bar, .mini { display: none; }
 .drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.6074); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
 .drawer-panel.open { transform: none; pointer-events: auto; }
-.drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 9%; top: 50%; width: 46px; height: 46px; margin-top: -23px; display: grid; place-items: center; cursor: pointer; color: var(--ink); filter: drop-shadow(0 1px 5px #000); }
-.drawer-push svg { width: 34px; height: 34px; stroke-width: 2.4; stroke-linecap: round; animation: tap 1.3s ease-in-out infinite; }
-@keyframes tap { 50% { transform: scale(1.35); } }
-.drawer-push svg { width: 24px; height: 24px; }
+.drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 7%; top: 50%; width: 50px; height: 50px; margin-top: -25px; display: grid; place-items: center; cursor: pointer; filter: drop-shadow(0 2px 6px #000); }
+.drawer-push img { width: 46px; height: auto; display: block; animation: tap 1.3s ease-in-out infinite; }
+@keyframes tap { 50% { transform: scale(1.18); } }
 .drawer-push:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .drawer-wrap { position: relative; }
 .why { max-width: 560px; text-align: center; margin: 1rem auto 0; }
@@ -194,12 +193,13 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 
 /* zoom tras abrirse las puertas: el lienzo (71% del ancho del armario) queda de tamano de trabajo */
 .studio.zoomed .wardrobe { width: min(calc(var(--T) / 0.6057), calc(100vw - 16px)); }
-.drawer-glow { all: unset; box-sizing: border-box; position: fixed; z-index: 25; left: 18px; top: 50%; width: 56px; height: 56px; margin-top: -28px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink); background: radial-gradient(circle, rgba(233,223,200,.28), rgba(233,223,200,.06) 60%, transparent 72%); box-shadow: 0 0 22px 6px rgba(233,223,200,.35); animation: glow 2.4s ease-in-out infinite, glow-in .8s ease both; }
-.drawer-glow svg { width: 26px; height: 26px; }
+.drawer-glow { all: unset; box-sizing: border-box; position: fixed; z-index: 25; left: 18px; top: 50%; width: 64px; margin-top: -34px; cursor: pointer; animation: glow-in 1.2s ease both, plaque-glow 2.8s 1.2s ease-in-out infinite; }
+.drawer-glow img { width: 100%; height: auto; display: block; }
+@keyframes plaque-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(233,223,200,.25)); } 50% { filter: drop-shadow(0 0 22px rgba(233,223,200,.75)); transform: scale(1.06); } }
 .drawer-glow:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 @keyframes glow { 50% { box-shadow: 0 0 34px 12px rgba(233,223,200,.55); transform: scale(1.08); } }
 @keyframes glow-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .drawer-glow, .drawer-push svg { animation: none; } .wardrobe { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .drawer-glow, .drawer-push img { animation: none; } .wardrobe { transition: none; } }
 /* modo ampliado: el lienzo sale del armario y ocupa su mitad, a la altura de la ventana */
 .studio.big .wardrobe { aspect-ratio: 720 / 1002; width: min(100%, calc(var(--avail) * .7186)); transition: none; filter: none; }
 .studio.big .canvas-tools { right: 12px; }
@@ -209,12 +209,12 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 @media (max-width: 960px) { .drawer-push { right: 50%; top: auto; bottom: 5%; margin: 0 -23px 0 0; } .drawer-wrap { width: min(100%, 560px); margin: 0 auto; } .drawer { aspect-ratio: 1239 / 1020; } .drawer > img { position: static; width: 100%; height: auto; transform: none; } .drawer-floor { left: 10.9%; top: 12.25%; width: 78.45%; height: 69.2%; } .studio { --avail: calc(100vh - 120px); } .drawer-panel { margin-top: 0; top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 55vh; transform: translateY(105%); } .drawer-panel.open { transform: none; } .studio.drawer-open:not(.big) .stage-col { transform: none; } }
 
 /* iconos dentro del lienzo (arriba a la derecha) y barrita por prenda: solo el dibujo, sin cajas */
-.canvas-tools { position: absolute; top: 10px; right: 10px; z-index: 5; display: flex; gap: 14px; align-items: center; }
+.canvas-tools { position: absolute; top: 10px; right: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; }
 .piece-tools { position: absolute; z-index: 5; display: grid; gap: 8px; }
-.icon-btn { all: unset; box-sizing: border-box; display: inline-flex; cursor: pointer; color: var(--ink); opacity: .78; filter: drop-shadow(0 1px 3px #000); transition: opacity .15s, transform .15s; }
-.icon-btn svg { width: 24px; height: 24px; display: block; }
-.icon-btn.sm svg { width: 20px; height: 20px; }
-@media (pointer: coarse) { .icon-btn.sm svg { width: 28px; height: 28px; } }
+.icon-btn { all: unset; box-sizing: border-box; display: inline-flex; cursor: pointer; color: var(--ink); opacity: .9; filter: drop-shadow(0 2px 4px #000); transition: opacity .15s, transform .15s; }
+.icon-btn img { width: 42px; height: auto; display: block; }
+.icon-btn.sm img { width: 32px; height: auto; }
+@media (pointer: coarse) { .icon-btn.sm img { width: 38px; } }
 .icon-btn:hover:not(:disabled), .icon-btn:focus-visible { opacity: 1; transform: scale(1.12); }
 .icon-btn:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .wardrobe::before { content: ''; position: absolute; left: 19.31%; top: 22.32%; width: 60.57%; height: 69.07%; background: #0b0908; }

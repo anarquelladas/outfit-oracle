@@ -8,7 +8,7 @@ import { PRESETS, drawBackground } from './backgrounds'
 // bandeja del cajon: cada prenda ocupa un rectangulo de la rejilla (1 unidad = 1cqw del cajon) segun su categoria y su proporcion, y el grid denso las encaja
 const UNITS: Record<string, number> = { dress: 45, outerwear: 38, bottom: 31, top: 27, shoes: 17, accessory: 15 }
 const unitsOf = (cat: string) => UNITS[cat] ?? 16
-const TOOL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 28 : 20 // lado de cada icono de la barrita (mas grande con el dedo)
+const TOOL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 38 : 32 // lado de cada icono de la barrita (mas grande con el dedo)
 const TOOLS_H = 6 * TOOL + 5 * 8 // alto de la barrita por prenda
 const S = 720 // el collage se dibuja siempre en 720x1002 (la forma de la abertura del armario); se escala a la pantalla
 const SH = 1002
@@ -80,23 +80,12 @@ const SLOTS: Record<string, [number, number][]> = {
   outerwear: [[360, 230]], top: [[360, 235]], dress: [[360, 330]], bottom: [[360, 470]], shoes: [[360, 635]], accessory: [[610, 190], [610, 340], [110, 190], [110, 340]],
 }
 
-const Svg = ({ d, children }: { d?: string; children?: ReactNode }) => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d ? <path d={d} /> : children}</svg>
-)
+// iconos: placas de madera talladas (imagen creada con Gemini, tools/cut_icons.py)
+const Ic = ({ n }: { n: string }) => <img src={`/icons/${n}.webp`} alt="" draggable={false} />
 const ICONS = {
-  save: <Svg d="M5 3h11l3 3v15H5z M8 3v6h8V3 M8 21v-7h8v7" />,
-  oracle: <Svg><circle cx="12" cy="10" r="7" /><path d="M7.5 20.5l1.5-3.4h6l1.5 3.4z M8.6 8.2a4 4 0 0 1 3-2.4" /></Svg>,
-  background: <Svg><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M3 18l5-5 4 4 3-3 6 6" /></Svg>,
-  front: <Svg d="M7 11l5-5 5 5 M7 18l5-5 5 5" />,
-  forward: <Svg d="M7 14l5-5 5 5" />,
-  back: <Svg d="M7 10l5 5 5-5" />,
-  toback: <Svg d="M7 6l5 5 5-5 M7 13l5 5 5-5" />,
-  flip: <Svg d="M4 12h16 M8 8l-4 4 4 4 M16 8l4 4-4 4" />,
-  drawer: <Svg><rect x="3" y="6" width="18" height="12" rx="1.5" /><path d="M9 12h6 M3 9h18" /></Svg>,
-  push: <Svg d="M12.0 6.5L12.0 1.5 M8.1 8.1L4.6 4.6 M15.9 8.1L19.4 4.6 M6.5 12.0L1.5 12.0 M17.5 12.0L22.5 12.0 M8.1 15.9L4.6 19.4" />,
-  expand: <Svg d="M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5" />,
-  shrink: <Svg d="M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5" />,
-  remove: <Svg d="M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13" />,
+  save: <Ic n="save" />, oracle: <Ic n="oracle" />, background: <Ic n="background" />, front: <Ic n="front" />, forward: <Ic n="forward" />,
+  back: <Ic n="back" />, toback: <Ic n="toback" />, flip: <Ic n="flip" />, drawer: <Ic n="drawer" />, push: <Ic n="tap" />,
+  expand: <Ic n="expand" />, shrink: <Ic n="expand" />, remove: <Ic n="remove" />,
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
