@@ -142,8 +142,6 @@ header.compact h1 { font-size: 2.7rem; }
 main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .studio { --hdr: 104px; --avail: calc(100vh - var(--hdr) - 16px); --T: min(720px, calc((100vh - var(--hdr) - 70px) * .7187)); --dw: min(calc((100vh - var(--hdr) - 56px) * .823), 640px, 38vw); display: block; }
 .stage-col { width: 100%; display: grid; justify-items: center; transition: transform .45s cubic-bezier(.65, 0, .25, 1); }
-.studio.drawer-open:not(.big) .stage-col { transform: translateX(calc((var(--dw) + 36px) / 2)); }
-.studio.drawer-open.zoomed:not(.big) .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - var(--dw) - 80px)); }
 .mini-bar, .mini { display: none; }
 .drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.6052); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
 .drawer-panel.open { transform: none; pointer-events: auto; }
@@ -459,3 +457,81 @@ form.panel.auth button:not(.link):not(.primary):not(:disabled):hover { backgroun
 /* Studio: el pie de creditos no asoma mientras el armario aun se acerca */
 .credits { transition: opacity .5s ease, visibility .5s; }
 body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
+@media (max-width: 480px) {
+  form.panel.auth { padding: 2.8rem 1.5rem 3rem; }
+  form.panel.auth > * { min-width: 0; }
+  form.panel.auth button:not(.link) { letter-spacing: .03em; font-size: .8rem; padding: .4rem .5rem; }
+}
+@media (max-width: 760px) {
+  form.panel.row { grid-template-columns: minmax(0, 1fr); row-gap: .5rem; padding: 2.4rem 2.4rem 3.4rem; }
+  form.panel.row > button.plain { justify-self: stretch; grid-column: 1; }
+}
+@media (max-width: 960px) { .drawer-glow { left: 50%; top: auto; bottom: 18px; margin: 0 0 0 -25px; } }
+@media (max-width: 960px) { .credits { padding-bottom: 5.5rem; } }
+/* cajon: cae desde arriba por encima del armario y el lienzo, sin empujarlos; las prendas se anaden con un clic */
+.drawer-panel { top: var(--hdr-h, 104px); bottom: auto; left: 50%; right: auto; margin: 0; --dw: min(760px, 94vw, calc((100vh - var(--hdr-h, 104px) - 24px) * 1.21)); width: var(--dw); max-height: none; transform: translate(-50%, calc(-100% - var(--hdr-h, 104px))); transition: transform .7s cubic-bezier(.65, 0, .25, 1); z-index: 45; }
+.drawer-panel.open { transform: translate(-50%, 0); }
+.drawer-wrap { width: 100%; margin: 0 auto; }
+.drawer { aspect-ratio: 1200 / 991; }
+.drawer > img { position: static; width: 100%; height: auto; transform: none; }
+.drawer-floor { left: 10.12%; top: 11.66%; width: 79.59%; height: 70.45%; }
+.drawer-push { right: 50%; top: auto; bottom: 5%; margin: 0 -27px 0 0; }
+.drawer .tray button { cursor: pointer; }
+@media (max-width: 960px) { .drawer-panel { transform: translate(-50%, calc(-100% - var(--hdr-h, 104px))); } .drawer-panel.open { transform: translate(-50%, 0); } .studio.drawer-open:not(.big) .stage-col { transform: none; } }
+/* planner: cada dia lleva un + que abre la lista de looks */
+.day-head { display: flex; justify-content: space-between; align-items: center; }
+.day .add { all: unset; box-sizing: border-box; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; cursor: pointer; color: var(--ink); font-size: 1.15rem; line-height: 1; background: rgba(214, 202, 174, .22); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .35); transition: background .2s; }
+.day .add:hover, .day .add:focus-visible { background: rgba(214, 202, 174, .45); outline: none; }
+.picker { z-index: 50; top: 18%; width: min(420px, 92vw); max-height: 70vh; overflow: auto; }
+.picker-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.picker-list button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: .8rem; padding: .4rem .6rem; cursor: pointer; background: rgba(214, 202, 174, .12); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .2); }
+.picker-list button:hover, .picker-list button:focus-visible { background: rgba(214, 202, 174, .3); outline: none; }
+.picker-list img, .picker-list .ph { width: 56px; height: 56px; object-fit: contain; flex: none; background: rgba(0, 0, 0, .25); }
+.picker-list span:not(.ph) { font-family: 'Cormorant SC', serif; letter-spacing: .08em; }
+/* armario: en pantallas estrechas dos prendas por fila para que el cajon no se estire */
+.drawer-frame .grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+@media (max-width: 700px) {
+  .drawer-frame .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .drawer-frame .card { padding: .6rem .3rem .5rem; }
+  .drawer-frame .card p { font-size: .78rem; letter-spacing: .04em; overflow-wrap: anywhere; }
+}
+.panel.pop { position: fixed; top: 18%; left: 50%; transform: translateX(-50%); z-index: 50; background: rgba(14, 13, 11, .96); }
+@media (max-width: 600px) {
+  .day-head { flex-direction: column; align-items: flex-start; gap: .25rem; }
+  .day .add { width: 100%; height: 1.5rem; }
+  .picker { top: calc(var(--hdr-h, 110px) + 8px); }
+}
+/* planner: el + es un trocito de tablon, como el resto de la madera */
+.day .add { width: 2.3rem; height: 1.45rem; background: url('/gothic/plank-6.webp') center / 100% 100% no-repeat; box-shadow: none; color: var(--ink); font-family: var(--caps); font-size: 1.05rem; padding-bottom: .1rem; filter: brightness(1.6) saturate(.78) drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); text-shadow: 0 1px 2px #000; transition: filter .2s; }
+.day:nth-child(3n) .add { background-image: url('/gothic/plank-4.webp'); }
+.day:nth-child(4n) .add { background-image: url('/gothic/plank-8.webp'); }
+.day .add:hover, .day .add:focus-visible { background-color: transparent; filter: brightness(2) saturate(.78) drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+@media (max-width: 600px) { .day .add { width: 100%; } }
+/* planner: el + es solo un signo en hueso, sin caja ni tablon */
+.day .add, .day:nth-child(3n) .add, .day:nth-child(4n) .add { background: none; filter: none; width: 1.6rem; height: 1.6rem; color: var(--ink); font-family: var(--caps); font-size: 1.35rem; opacity: .6; text-shadow: 0 1px 3px #000; transition: opacity .2s; padding: 0; }
+.day .add:hover, .day .add:focus-visible { background: none; filter: none; opacity: 1; }
+@media (max-width: 600px) { .day .add { width: 100%; } }
+/* cajon: sale desde abajo */
+.drawer-panel, .drawer-panel.open { top: auto; bottom: 0; }
+.drawer-panel { transform: translate(-50%, 110%); }
+.drawer-panel.open { transform: translate(-50%, 0); }
+@media (max-width: 960px) { .drawer-panel { transform: translate(-50%, 110%); } .drawer-panel.open { transform: translate(-50%, 0); } }
+@media (max-width: 960px) {
+  .studio.zoomed .wardrobe, .wardrobe { max-width: 100%; margin: 0 auto; }
+  .studio:not(.big) { padding-bottom: 4rem; }
+  .credits { margin-top: 3rem; }
+}
+@media (max-width: 960px) { .stage-col { grid-template-columns: minmax(0, 1fr); } .studio.zoomed .wardrobe { width: min(calc(var(--T) / 0.5836), 100%); } }
+@media (max-width: 600px) { .studio:not(.big) .canvas-tools { gap: 2px; top: 6px; right: 4px; } .studio:not(.big) .canvas-tools .icon-btn:not(.sm) img { width: 27px; height: 27px; } }
+/* el boton de cerrar no tapa el tirador: va a la derecha, sobre el frente del cajon */
+.drawer-push, .drawer-push:hover { right: 9%; left: auto; top: auto; bottom: 1%; margin: 0; width: 46px; height: 46px; }
+.drawer-push img { width: 30px; height: 30px; }
+/* movil: el boton del cajon va justo debajo del armario, no en la tira de iconos */
+@media (max-width: 700px) {
+  .tool-drawer { display: none; }
+  .drawer-glow { position: static; display: block; margin: 1rem auto .5rem; left: auto; bottom: auto; top: auto; animation: plaque-glow 2.8s ease-in-out infinite; }
+  .credits { padding-bottom: 1.5rem; }
+}
+/* herramientas: ampliar lienzo solo en la esquina izquierda; el resto a la derecha; el cajon va aparte */
+.canvas-tools.tool-left, .studio.big .canvas-tools.tool-left { right: auto; left: 10px; }
+@media (max-width: 600px) { .studio:not(.big) .canvas-tools.tool-left { left: 4px; right: auto; } }
