@@ -248,3 +248,11 @@ header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -17p
 .credits { max-width: 900px; margin: 2rem auto 1.2rem; padding: 0 1.25rem; text-align: center; font-size: .82rem; line-height: 1.4; color: var(--ink-dim); opacity: .75; }
 @media (max-width: 700px) { .panel::before, .panel::after { width: 32px; height: 29px; } .horizon { opacity: .22; } }
 @media (prefers-reduced-motion: no-preference) { .crucifix { animation: glow-in 1.4s ease both; } }
+/* ajustes tras QA */
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+#root > main { width: 100%; flex: 1 0 auto; padding-top: 1.6rem; }
+#root > main.wide { padding-top: 14px; }
+.credits { margin-top: auto; padding-top: 2rem; opacity: .92; color: #b9ae96; }
+.panel::before { left: -7px; top: -7px; }
+.panel::after { right: -7px; bottom: -7px; }
+@media (max-width: 480px) { .auth .primary, .auth button { letter-spacing: .06em; font-size: .95rem; white-space: nowrap; } }
