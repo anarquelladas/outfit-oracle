@@ -49,4 +49,4 @@ Font: Billa Mount. Part of my portfolio.
 ## Credits
 Background removal model: U²-Net (Qin et al., Apache-2.0), small variant (`u2netp`) distributed by the rembg project.
 
-Sample garments in the demo closet (`backend/demo_garments/`) are photographs from The Metropolitan Museum of Art's Open Access collection (CC0), via Wikimedia Commons; the exact files are listed in `backend/demo_garments/manifest.json`.
+Sample garments in the demo closet (`backend/demo_garments/`, a gothic selection: mourning gowns, corsets, capes, boots, gloves and rings) are museum photographs from The Metropolitan Museum of Art Open Access collection and the J. Paul Getty Museum (both CC0), via Wikimedia Commons, with their backgrounds removed by the app itself. The exact files are listed in `backend/demo_garments/manifest.json`.
