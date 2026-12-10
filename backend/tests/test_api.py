@@ -121,3 +121,12 @@ def test_demo_account_only_when_enabled(client, monkeypatch):
     assert client.get("/api/auth/me", headers=h).json()["username"].startswith("guest-")
     monkeypatch.setattr(settings, "demo_ai_daily_limit", 0)
     assert client.post("/api/ai/suggest", headers=h, json={"occasion": "dinner"}).status_code == 429
+
+
+def test_demo_account_starts_with_a_sample_closet(client, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "demo_mode", True)
+    tok = client.post("/api/auth/demo").json()["access_token"]
+    items = client.get("/api/garments", headers={"Authorization": f"Bearer {tok}"}).json()
+    assert len(items) == 6 and {g["category"] for g in items} >= {"dress", "shoes", "outerwear"}

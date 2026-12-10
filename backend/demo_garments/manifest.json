@@ -1,0 +1,62 @@
+[
+ {
+  "file": "dress_met_dt11835.webp",
+  "category": "dress",
+  "color": "brown",
+  "style": "18th-century brocade gown",
+  "title": "Dress MET DT11835.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dress_MET_DT11835.jpg",
+  "license": "CC0",
+  "credit": "The Metropolitan Museum of Art"
+ },
+ {
+  "file": "dress_met_ci64-14.webp",
+  "category": "dress",
+  "color": "grey",
+  "style": "18th-century patterned gown",
+  "title": "Dress MET CI64.14.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Dress_MET_CI64.14.jpg",
+  "license": "CC0",
+  "credit": "The Metropolitan Museum of Art"
+ },
+ {
+  "file": "jacket_met_1994-167_b.webp",
+  "category": "outerwear",
+  "color": "blue",
+  "style": "embroidered silk coat",
+  "title": "Jacket MET 1994.167 B.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jacket_MET_1994.167_B.jpg",
+  "license": "CC0",
+  "credit": "The Metropolitan Museum of Art"
+ },
+ {
+  "file": "jacket_met_c-i-50-98-2_f.webp",
+  "category": "top",
+  "color": "brown",
+  "style": "laced velvet vest",
+  "title": "Jacket MET C.I.50.98.2 F.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Jacket_MET_C.I.50.98.2_F.jpg",
+  "license": "CC0",
+  "credit": "The Metropolitan Museum of Art"
+ },
+ {
+  "file": "shoes_met_1983-155ab_f.webp",
+  "category": "shoes",
+  "color": "red",
+  "style": "heeled leather pumps",
+  "title": "Shoes MET 1983.155ab F.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Shoes_MET_1983.155ab_F.jpg",
+  "license": "CC0",
+  "credit": "The Metropolitan Museum of Art"
+ },
+ {
+  "file": "bonnet_met_ci54-44-13.webp",
+  "category": "accessory",
+  "color": "pink",
+  "style": "quilted bonnet",
+  "title": "Bonnet MET CI54.44.13.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Bonnet_MET_CI54.44.13.jpg",
+  "license": "CC0",
+  "credit": "The Metropolitan Museum of Art"
+ }
+]
