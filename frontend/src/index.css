@@ -511,3 +511,27 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 .day .add, .day:nth-child(3n) .add, .day:nth-child(4n) .add { background: none; filter: none; width: 1.6rem; height: 1.6rem; color: var(--ink); font-family: var(--caps); font-size: 1.35rem; opacity: .6; text-shadow: 0 1px 3px #000; transition: opacity .2s; padding: 0; }
 .day .add:hover, .day .add:focus-visible { background: none; filter: none; opacity: 1; }
 @media (max-width: 600px) { .day .add { width: 100%; } }
+/* cajon: sale desde abajo */
+.drawer-panel, .drawer-panel.open { top: auto; bottom: 0; }
+.drawer-panel { transform: translate(-50%, 110%); }
+.drawer-panel.open { transform: translate(-50%, 0); }
+@media (max-width: 960px) { .drawer-panel { transform: translate(-50%, 110%); } .drawer-panel.open { transform: translate(-50%, 0); } }
+@media (max-width: 960px) {
+  .studio.zoomed .wardrobe, .wardrobe { max-width: 100%; margin: 0 auto; }
+  .studio:not(.big) { padding-bottom: 4rem; }
+  .credits { margin-top: 3rem; }
+}
+@media (max-width: 960px) { .stage-col { grid-template-columns: minmax(0, 1fr); } .studio.zoomed .wardrobe { width: min(calc(var(--T) / 0.5836), 100%); } }
+@media (max-width: 600px) { .studio:not(.big) .canvas-tools { gap: 2px; top: 6px; right: 4px; } .studio:not(.big) .canvas-tools .icon-btn:not(.sm) img { width: 27px; height: 27px; } }
+/* el boton de cerrar no tapa el tirador: va a la derecha, sobre el frente del cajon */
+.drawer-push, .drawer-push:hover { right: 9%; left: auto; top: auto; bottom: 1%; margin: 0; width: 46px; height: 46px; }
+.drawer-push img { width: 30px; height: 30px; }
+/* movil: el boton del cajon va justo debajo del armario, no en la tira de iconos */
+@media (max-width: 700px) {
+  .tool-drawer { display: none; }
+  .drawer-glow { position: static; display: block; margin: 1rem auto .5rem; left: auto; bottom: auto; top: auto; animation: plaque-glow 2.8s ease-in-out infinite; }
+  .credits { padding-bottom: 1.5rem; }
+}
+/* herramientas: ampliar lienzo solo en la esquina izquierda; el resto a la derecha; el cajon va aparte */
+.canvas-tools.tool-left, .studio.big .canvas-tools.tool-left { right: auto; left: 10px; }
+@media (max-width: 600px) { .studio:not(.big) .canvas-tools.tool-left { left: 4px; right: auto; } }

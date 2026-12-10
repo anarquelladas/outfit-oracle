@@ -123,7 +123,9 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [why, setWhy] = useState('')
   const [modal, setModal] = useState<null | 'bg' | 'oracle' | 'save'>(null)
   const closeModal = useCallback(() => setModal(null), [])
-  const [big, setBig] = useState(false)
+  // en movil: sin zoom; se abren las puertas y despues el lienzo pasa a pantalla completa sin armario
+  const [phone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches)
+  const [big, setBig] = useState(() => phone && (doorsSeen || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)))
   const [ratios, setRatios] = useState<Record<number, number>>({})
   const packed = useMemo(() => [...garments].sort((a, b) => unitsOf(b.category) - unitsOf(a.category)), [garments])
   const [showDrawer, setDrawerOpen] = useState(false) // el cajon se abre con el brillo de la derecha o con el icono
@@ -133,10 +135,11 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [introDone, setIntroDone] = useState(skipIntro)
   useEffect(() => {
     if (skipIntro) return
+    if (phone) { const t = setTimeout(() => { setBig(true); setIntroDone(true) }, 3500); return () => clearTimeout(t) }
     const a = setTimeout(() => setZoomed(true), 900)
     const b = setTimeout(() => setIntroDone(true), 3700)
     return () => { clearTimeout(a); clearTimeout(b) }
-  }, [skipIntro])
+  }, [skipIntro, phone])
   // durante el zoom, el scroll sigue al lienzo para que quede en el centro de la ventana
   useEffect(() => {
     if (!zoomed) return
@@ -163,7 +166,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const byId = useMemo(() => new Map(garments.map((g) => [g.id, g])), [garments])
 
   useEffect(() => {
-    const fit = () => setSize(Math.min(S, Math.max(280, (wrap.current?.clientWidth ?? S))))
+    const fit = () => setSize(Math.min(S, Math.max(150, (wrap.current?.clientWidth ?? S))))
     fit(); const ro = new ResizeObserver(fit); if (wrap.current) ro.observe(wrap.current.parentElement ?? wrap.current)
     return () => ro.disconnect()
   }, [])
@@ -265,9 +268,10 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
                 </Layer>
               </Stage>
               {items.length === 0 && <p className="empty-hint caps">drag pieces here, or open the drawer</p>}
-              <div className="canvas-tools" role="toolbar" aria-label="Studio tools">
-                <button className="icon-btn" title={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-label={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-pressed={showDrawer} onClick={() => setDrawerOpen(!showDrawer)}>{ICONS.drawer}</button>
+              <div className="canvas-tools tool-left" role="toolbar" aria-label="Canvas size">
                 <button className="icon-btn" title={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-label={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-pressed={big} onClick={() => setBig((b) => !b)}>{big ? ICONS.shrink : ICONS.expand}</button>
+              </div>
+              <div className="canvas-tools" role="toolbar" aria-label="Studio tools">
                 <button className="icon-btn" title="Background" aria-label="Background" onClick={() => setModal('bg')}>{ICONS.background}</button>
                 <button className="icon-btn" title="The oracle" aria-label="The oracle" onClick={() => setModal('oracle')}>{ICONS.oracle}</button>
                 <button className="icon-btn" title={editing ? 'Edit look' : 'Save look'} aria-label={editing ? 'Edit look' : 'Save look'} onClick={() => setModal('save')}>{ICONS.save}</button>
