@@ -120,3 +120,35 @@ main { padding-top: .6rem; }
 .colour-row.on { border-color: var(--ink); }
 .colour-row input[type='color'] { width: 48px; height: 32px; padding: 0; background: none; cursor: pointer; flex: none; }
 .colour-row code { margin-left: auto; font-family: var(--serif); color: var(--ink-dim); font-size: .95rem; text-transform: uppercase; }
+
+/* inventario: sin casillas ni marcos, cada prenda con su tamano segun lo que es, sin solaparse */
+.tray { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: .9rem 1.1rem; padding: .3rem .2rem; max-height: 440px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.tray li { aspect-ratio: auto; flex: none; --h: 84px; }
+.tray li[data-cat='dress'] { --h: 150px; }
+.tray li[data-cat='outerwear'] { --h: 132px; }
+.tray li[data-cat='bottom'] { --h: 120px; }
+.tray li[data-cat='top'] { --h: 100px; }
+.tray li[data-cat='shoes'] { --h: 62px; }
+.tray li[data-cat='accessory'] { --h: 46px; }
+.tray button { all: unset; display: block; box-sizing: border-box; height: var(--h); width: auto; padding: 0; overflow: visible; cursor: grab; }
+.tray button:hover:not(:disabled) { border: 0; }
+.tray button img { position: static; display: block; height: 100%; width: auto; max-width: 150px; object-fit: contain; transition: transform .2s, filter .2s; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)); }
+.tray button:hover img { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 6px 9px rgba(0,0,0,.7)); }
+.tray button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* telon de terciopelo sobre el lienzo */
+.curtain { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.curtain-l, .curtain-r {
+  position: absolute; top: 0; bottom: 0; width: 52%;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.55), transparent 22%, transparent 70%, rgba(0,0,0,.6)),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.5) 0 5%, rgba(255,255,255,.05) 8% 11%, transparent 14% 18%, rgba(0,0,0,.35) 21% 26%),
+    #4c0c19;
+  box-shadow: 0 0 30px rgba(0,0,0,.7);
+  transition: transform 2.4s cubic-bezier(.76, 0, .24, 1);
+  will-change: transform;
+}
+.curtain-l { left: 0; transform-origin: left center; }
+.curtain-r { right: 0; transform-origin: right center; }
+.curtain.open .curtain-l { transform: translateX(-4%) scaleX(.1); }
+.curtain.open .curtain-r { transform: translateX(4%) scaleX(.1); }

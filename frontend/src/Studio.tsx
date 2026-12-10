@@ -47,6 +47,22 @@ function Piece({ item, garment, selected, onSelect, onChange }: { item: Item; ga
   )
 }
 
+// Telon de terciopelo: se abre una vez por carga de pagina, sobre el lienzo (no se muestra con prefers-reduced-motion)
+let curtainSeen = false
+function Curtain() {
+  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [phase, setPhase] = useState<'closed' | 'open' | 'done'>(curtainSeen || reduce ? 'done' : 'closed')
+  useEffect(() => {
+    if (phase !== 'closed') return
+    curtainSeen = true
+    const a = setTimeout(() => setPhase('open'), 800)
+    const b = setTimeout(() => setPhase('done'), 800 + 2600)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, [phase])
+  if (phase === 'done') return null
+  return <div className={`curtain ${phase}`} aria-hidden="true"><div className="curtain-l" /><div className="curtain-r" /></div>
+}
+
 // Tamano inicial segun la categoria: un anillo no debe entrar tan grande como un vestido
 const START: Record<string, number> = { dress: 1.15, top: 0.8, bottom: 0.95, outerwear: 1, shoes: 0.7, accessory: 0.5 }
 const startScale = (g: Garment) => START[g.category] ?? 0.9
@@ -167,6 +183,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             </Layer>
           </Stage>
           {items.length === 0 && <p className="empty-hint caps">drag pieces here, or tap them below</p>}
+          <Curtain />
         </div>
         <div className="toolbar" role="toolbar" aria-label="Selected piece">
           <button disabled={!selected} onClick={() => move('front')}>to front</button>
@@ -197,8 +214,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
           {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
           <ul className="tray">
             {garments.map((g) => (
-              <li key={g.id}>
-                <button draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
+              <li key={g.id} data-cat={g.category || 'other'}>
+                <button title={[g.color, g.category].filter(Boolean).join(' ')} draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
                   <img src={api.uploadUrl(g.image)} alt="" draggable={false} />
                 </button>
               </li>
