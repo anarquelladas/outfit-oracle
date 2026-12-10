@@ -570,3 +570,9 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
   .drawer-floor { left: 10.29%; top: 17.89%; }
   .drawer-push, .drawer-push:hover { top: 1%; bottom: auto; }
 }
+/* movil: el cajon se desliza desde el borde inferior del estudio (sin fundido en mitad de la pagina) */
+@media (max-width: 700px) {
+  .studio { overflow: clip; }
+  .drawer-panel { opacity: 1; transform: translate(-50%, 105%); transition: transform .6s cubic-bezier(.65, 0, .25, 1), visibility 0s linear .6s; }
+  .drawer-panel.open { opacity: 1; transform: translate(-50%, 0); transition: transform .6s cubic-bezier(.65, 0, .25, 1), visibility 0s; }
+}
