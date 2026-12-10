@@ -233,7 +233,6 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 /* ---- southern gothic ---- */
 .panel { position: relative; background: rgba(14, 13, 11, .78); padding: 1.4rem 1.7rem; }
 .welcome { position: relative; }
-.crucifix { display: block; width: 74px; margin: 0 auto .5rem; opacity: .85; }
 .horizon { display: none; position: fixed; z-index: -1; left: 2vw; bottom: 0; width: min(640px, calc((100vw - 380px) / 2 - 3vw)); height: auto; opacity: .55; pointer-events: none; }
 @media (min-width: 1000px) { .horizon { display: block; } }
 .margins { pointer-events: none; }
@@ -243,7 +242,6 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 @media (min-width: 1400px) { .m-side { display: block; } }
 .credits { max-width: 900px; margin: 2rem auto 1.2rem; padding: 0 1.25rem; text-align: center; font-size: .82rem; line-height: 1.4; color: var(--ink-dim); opacity: .75; }
 
-@media (prefers-reduced-motion: no-preference) { .crucifix { animation: glow-in 1.4s ease both; } }
 /* ajustes tras QA */
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 #root > main { width: 100%; flex: 1 0 auto; padding-top: 2.8rem; }
@@ -445,3 +443,19 @@ form.panel.row input[type='file']::file-selector-button { background: transparen
 /* cerrar cajon: sin aro, solo un sombreado suave detras del icono */
 .drawer-push { box-shadow: none; background: radial-gradient(circle, rgba(8, 6, 4, .78) 0%, rgba(8, 6, 4, .55) 38%, rgba(8, 6, 4, 0) 70%); }
 .drawer-push img { width: 34px; height: 34px; filter: brightness(1.9) drop-shadow(0 1px 3px #000); }
+/* login: cartel de madera en lugar de la caja; botones y campos sin tablones */
+form.panel.auth { max-width: 440px; border: 0; background: url('/gothic/sign.webp') center / 100% 100% no-repeat; padding: 3.2rem 3.4rem 3.6rem; box-shadow: none; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .65)); margin: 1.6rem auto; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .7); }
+.auth input { box-sizing: border-box; background: rgba(214, 202, 174, .5); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 2px 6px rgba(0, 0, 0, .3); color: var(--ink); height: 2.4rem; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); }
+.auth input:focus { outline: none; background: rgba(214, 202, 174, .6); }
+.auth button:not(.link), .auth button:not(.link):not(:disabled):hover { background: rgba(214, 202, 174, .5); background-image: none; -webkit-mask: none; mask: none; border: 0; filter: none; transform: none; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 2px 6px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); min-height: 2.6rem; padding: .4rem 1.4rem; clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); }
+.auth button.primary.primary, .auth button.primary.primary:not(:disabled):hover { background: rgba(154, 33, 51, .62); }
+.auth button:not(.link):not(:disabled):hover { background: rgba(214, 202, 174, .62); }
+.auth button.primary.primary:not(:disabled):hover { background: rgba(170, 40, 60, .72); }
+.auth .small.or, .auth .small { text-shadow: 0 1px 3px #000; }
+@media (max-width: 480px) { form.panel.auth { padding: 2.4rem 2rem 2.8rem; } }
+form.panel.auth button:not(.link) { background-image: none !important; -webkit-mask: none !important; mask: none !important; }
+form.panel.auth button:not(.link):not(.primary) { background-color: rgba(214, 202, 174, .5) !important; }
+form.panel.auth button:not(.link):not(.primary):not(:disabled):hover { background-color: rgba(214, 202, 174, .62) !important; }
+/* Studio: el pie de creditos no asoma mientras el armario aun se acerca */
+.credits { transition: opacity .5s ease, visibility .5s; }
+body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
