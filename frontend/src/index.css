@@ -250,7 +250,6 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 #root > main.wide { padding-top: 14px; }
 .credits { margin-top: auto; padding-top: 2rem; opacity: .92; color: #b9ae96; }
 @media (max-width: 480px) { .auth .primary, .auth button { letter-spacing: .06em; font-size: .95rem; white-space: nowrap; } }
-header::after { content: ''; position: absolute; left: 0; right: 0; bottom: -35px; height: 36px; background: url('/gothic/lace-strip.webp') left top / auto 100% repeat-x; opacity: .72; pointer-events: none; }
 
 /* tablones: filtros del armario */
 .chips button { background: linear-gradient(rgba(14,13,11,0), rgba(14,13,11,.25)), url('/gothic/planks.webp') center / 300px repeat, var(--bg); border-color: rgba(233,223,200,.28); box-shadow: inset 0 1px 0 rgba(233,223,200,.12), 0 2px 4px rgba(0,0,0,.5); }
@@ -275,3 +274,7 @@ form.panel > button:not(.link) { background-image: url('/gothic/plank-4.webp'); 
 
 .auth button:not(.link) { letter-spacing: .1em; font-size: 1rem; white-space: nowrap; padding-left: 1.6rem; padding-right: 1.6rem; }
 .auth button.primary.primary { -webkit-mask: url('/gothic/plank-2.webp') center / 100% 100% no-repeat; mask: url('/gothic/plank-2.webp') center / 100% 100% no-repeat; filter: none; }
+
+/* encaje bajo la cabecera, por detras de todo el contenido */
+.lace { position: sticky; top: var(--hdr-h, 110px); height: 0; z-index: -1; pointer-events: none; }
+.lace::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 36px; background: url('/gothic/lace-strip.webp') left top / auto 100% repeat-x; opacity: .72; }

@@ -67,6 +67,12 @@ export default function App() {
   }, [])
   useEffect(() => { if (auth) void reload() }, [auth, reload])
 
+  useEffect(() => {
+    const h = document.querySelector('header'); if (!h) return
+    const set = () => document.documentElement.style.setProperty('--hdr-h', h.getBoundingClientRect().height + 'px')
+    set(); const ro = new ResizeObserver(set); ro.observe(h); return () => ro.disconnect()
+  }, [])
+
   const go = (t: Tab) => { if (t === 'studio' && tab !== 'studio') setEditId(null); setTab(t) }
 
   return (
@@ -83,6 +89,7 @@ export default function App() {
           </nav>
         )}
       </header>
+      <div className="lace" aria-hidden="true" />
       <main className={tab === 'studio' && auth ? 'wide' : ''}>
         {!auth ? <Auth onDone={() => setAuth(true)} />
           : tab === 'closet' ? <Closet garments={garments} reload={reload} />
