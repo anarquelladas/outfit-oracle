@@ -6,9 +6,10 @@ ImageFile.LOAD_TRUNCATED_IMAGES = True
 src, out = sys.argv[1:3]
 img = cv2.cvtColor(cv2.imread(src), cv2.COLOR_BGR2RGB)
 k = 2048 / 1400
-cols = [(72, 350), (400, 675), (725, 1003), (1050, 1328)]
-rows = [(178, 487), (552, 858), (920, 1230)]
+cols = [(70, 350), (399, 675), (725, 1002), (1050, 1327)]
+rows = [(178, 486), (550, 857), (920, 1229)]
 names = ['drawer', 'expand', 'background', 'oracle', 'save', 'front', 'forward', 'back', 'toback', 'flip', 'remove', 'tap']
+FIX = {'front'}
 i = 0
 for (y0, y1) in rows:
     for (x0, x1) in cols:
@@ -24,6 +25,7 @@ for (y0, y1) in rows:
         cv2.grabCut(cv2.cvtColor(crop, cv2.COLOR_RGB2BGR), gm, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
         fg = np.where((gm == 1) | (gm == 3), 255, 0).astype(np.uint8)
         fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+        if names[i] in FIX: fg = cv2.morphologyEx(cv2.copyMakeBorder(fg, 200, 200, 200, 200, cv2.BORDER_CONSTANT, value=0), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (181, 181)))[200:-200, 200:-200]  # el simbolo oscuro llega al borde y GrabCut lo toma por fondo
         cs, _ = cv2.findContours(fg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         fg = np.zeros_like(fg); cv2.drawContours(fg, [max(cs, key=cv2.contourArea)], -1, 255, -1)
         fg = cv2.erode(fg, np.ones((3, 3), np.uint8))

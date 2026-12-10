@@ -143,9 +143,9 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .studio { --hdr: 104px; --avail: calc(100vh - var(--hdr) - 16px); --T: min(720px, calc((100vh - var(--hdr) - 70px) * .7187)); --dw: min(calc((100vh - var(--hdr) - 56px) * .823), 640px, 38vw); display: block; }
 .stage-col { width: 100%; display: grid; justify-items: center; transition: transform .45s cubic-bezier(.65, 0, .25, 1); }
 .studio.drawer-open:not(.big) .stage-col { transform: translateX(calc((var(--dw) + 36px) / 2)); }
-.studio.drawer-open.zoomed:not(.big) .wardrobe { width: min(calc(var(--T) / 0.6057), calc(100vw - var(--dw) - 80px)); }
+.studio.drawer-open.zoomed:not(.big) .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - var(--dw) - 80px)); }
 .mini-bar, .mini { display: none; }
-.drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.6074); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
+.drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.6052); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
 .drawer-panel.open { transform: none; pointer-events: auto; }
 .drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 7%; top: 50%; width: 50px; height: 50px; margin-top: -25px; display: grid; place-items: center; cursor: pointer; filter: drop-shadow(0 2px 6px #000); }
 .drawer-push img { width: 46px; height: auto; display: block; animation: tap 1.3s ease-in-out infinite; }
@@ -155,10 +155,10 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .why { max-width: 560px; text-align: center; margin: 1rem auto 0; }
 
 /* armario pintado (Kleiderschrank Oberjettingen, dominio publico): el borde queda fijo y solo se abren las puertas */
-.wardrobe { position: relative; width: calc(var(--avail) * 0.8196 * .95); max-width: calc(100vw - 16px); aspect-ratio: 1229 / 1500; transition: width 2.4s cubic-bezier(.65, 0, .25, 1); filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
-.stage-slot { position: absolute; left: 19.31%; top: 22.32%; width: 60.57%; height: 69.07%; background: #0b0908; z-index: 1; }
+.wardrobe { position: relative; width: calc(var(--avail) * 0.8661 * .95); max-width: calc(100vw - 16px); aspect-ratio: 1299 / 1500; transition: width 2.4s cubic-bezier(.65, 0, .25, 1); filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
+.stage-slot { position: absolute; left: 20.73%; top: 22.2%; width: 58.36%; height: 70.34%; background: #0b0908; z-index: 1; }
 .wardrobe .stage-wrap { max-width: none; width: 100%; border: 0; box-shadow: none; }
-.door-hole { position: absolute; left: 19.31%; top: 22.32%; width: 60.57%; height: 69.07%; z-index: 3; pointer-events: none; }
+.door-hole { position: absolute; left: 20.73%; top: 22.2%; width: 58.36%; height: 70.34%; z-index: 3; pointer-events: none; }
 .wardrobe-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; user-select: none; }
 .doors { position: absolute; inset: 0; z-index: 3; pointer-events: none; perspective: 1400px; transition: opacity .5s ease 1.9s; }
 .doors.open { opacity: 0; }
@@ -176,9 +176,9 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 
 /* cajon: foto real de un cajon antiguo (Australian Museum, CC BY 4.0) con el suelo forrado de papel pintado */
 .drawer-wrap { margin-bottom: .4rem; width: var(--dw); }
-.drawer { position: relative; container-type: size; width: 100%; aspect-ratio: 1020 / 1239; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
+.drawer { position: relative; container-type: size; width: 100%; aspect-ratio: 991 / 1200; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
 .drawer > img { position: absolute; left: 50%; top: 50%; width: 100cqh; height: 100cqw; max-width: none; transform: translate(-50%, -50%) rotate(-90deg); user-select: none; }
-.drawer-floor { position: absolute; left: 12.25%; top: 10.65%; width: 69.2%; height: 78.45%; overflow: hidden; }
+.drawer-floor { position: absolute; left: 11.66%; top: 10.29%; width: 70.45%; height: 79.59%; overflow: hidden; }
 .drawer .tray { display: grid; grid-template-columns: repeat(auto-fill, 1cqw); grid-auto-rows: 1cqw; grid-auto-flow: row dense; justify-content: center; align-content: start; gap: 0; padding: .3cqw 0; max-height: 100%; height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a7a60 transparent; overscroll-behavior: contain; }
 .drawer .tray li { --h: auto; min-width: 0; min-height: 0; }
 .drawer .tray button { width: 100%; height: 100%; padding: .35cqw; box-sizing: border-box; }
@@ -192,7 +192,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .modal .swatch { width: 52px; height: 52px; }
 
 /* zoom tras abrirse las puertas: el lienzo (71% del ancho del armario) queda de tamano de trabajo */
-.studio.zoomed .wardrobe { width: min(calc(var(--T) / 0.6057), calc(100vw - 16px)); }
+.studio.zoomed .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - 16px)); }
 .drawer-glow { all: unset; box-sizing: border-box; position: fixed; z-index: 25; left: 18px; top: 50%; width: 64px; margin-top: -34px; cursor: pointer; animation: glow-in 1.2s ease both, plaque-glow 2.8s 1.2s ease-in-out infinite; }
 .drawer-glow img { width: 100%; height: auto; display: block; }
 @keyframes plaque-glow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(233,223,200,.25)); } 50% { filter: drop-shadow(0 0 22px rgba(233,223,200,.75)); transform: scale(1.06); } }
@@ -206,7 +206,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .studio.big .stage-slot { inset: 0; width: 100%; height: 100%; box-shadow: 0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.6); }
 .studio.big .wardrobe-frame, .studio.big .door-hole { display: none; }
 .empty-hint { font-size: clamp(.7rem, 2.4vw, .95rem); padding: 0 .6rem; }
-@media (max-width: 960px) { .drawer-push { right: 50%; top: auto; bottom: 5%; margin: 0 -23px 0 0; } .drawer-wrap { width: min(100%, 560px); margin: 0 auto; } .drawer { aspect-ratio: 1239 / 1020; } .drawer > img { position: static; width: 100%; height: auto; transform: none; } .drawer-floor { left: 10.9%; top: 12.25%; width: 78.45%; height: 69.2%; } .studio { --avail: calc(100vh - 120px); } .drawer-panel { margin-top: 0; top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 55vh; transform: translateY(105%); } .drawer-panel.open { transform: none; } .studio.drawer-open:not(.big) .stage-col { transform: none; } }
+@media (max-width: 960px) { .drawer-push { right: 50%; top: auto; bottom: 5%; margin: 0 -23px 0 0; } .drawer-wrap { width: min(100%, 560px); margin: 0 auto; } .drawer { aspect-ratio: 1200 / 991; } .drawer > img { position: static; width: 100%; height: auto; transform: none; } .drawer-floor { left: 10.12%; top: 11.66%; width: 79.59%; height: 70.45%; } .studio { --avail: calc(100vh - 120px); } .drawer-panel { margin-top: 0; top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 55vh; transform: translateY(105%); } .drawer-panel.open { transform: none; } .studio.drawer-open:not(.big) .stage-col { transform: none; } }
 
 /* iconos dentro del lienzo (arriba a la derecha) y barrita por prenda: solo el dibujo, sin cajas */
 .canvas-tools { position: absolute; top: 10px; right: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; }
@@ -215,9 +215,15 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .icon-btn img { width: 42px; height: auto; display: block; }
 .icon-btn.sm img { width: 32px; height: auto; }
 @media (pointer: coarse) { .icon-btn.sm img { width: 38px; } }
-.icon-btn:hover:not(:disabled), .icon-btn:focus-visible { opacity: 1; transform: scale(1.12); }
+.icon-btn { position: relative; }
+.icon-btn img, .drawer-glow img { transform-origin: 50% 3%; }
+.icon-btn::before { content: ''; position: absolute; z-index: 1; left: 50%; top: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6b625a, #14110e 70%); box-shadow: 0 1px 1px #000; pointer-events: none; }
+.icon-btn:hover:not(:disabled), .icon-btn:focus-visible { opacity: 1; }
+.icon-btn:hover:not(:disabled) img, .icon-btn:focus-visible img, .drawer-glow:hover img, .drawer-glow:focus-visible img { animation: hang 1.7s cubic-bezier(.3, .6, .4, 1) both; }
+@keyframes hang { 0% { transform: rotate(0); } 14% { transform: rotate(7deg); } 32% { transform: rotate(-5deg); } 50% { transform: rotate(3deg); } 68% { transform: rotate(-1.8deg); } 84% { transform: rotate(.8deg); } 100% { transform: rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .icon-btn:hover:not(:disabled) img, .icon-btn:focus-visible img, .drawer-glow:hover img { animation: none; } }
 .icon-btn:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
-.wardrobe::before { content: ''; position: absolute; left: 19.31%; top: 22.32%; width: 60.57%; height: 69.07%; background: #0b0908; }
+.wardrobe::before { content: ''; position: absolute; left: 20.73%; top: 22.2%; width: 58.36%; height: 70.34%; background: #0b0908; }
 .wardrobe .empty-hint { padding: 0 .6rem; }
 .studio.big .wardrobe .empty-hint { padding: 0 .6rem; }
 

@@ -5,7 +5,7 @@ Uso: python tools/make_wardrobe_ai.py Gemini_Generated_Image.png frontend/public
 import sys, numpy as np, cv2
 from PIL import Image
 src, out = sys.argv[1:3]
-BOX = (230, 60, 1820, 2000)
+BOX = (195, 70, 1845, 1975)
 POLY = [(572, 493), (572, 538), (560, 545), (541, 552), (537, 575), (537, 1760), (548, 1772), (570, 1792), (577, 1810), (577, 1833),
         (1465, 1833), (1465, 1790), (1485, 1775), (1500, 1762), (1500, 575), (1490, 545), (1470, 525), (1467, 493)]
 im = Image.open(src).convert('RGB')
