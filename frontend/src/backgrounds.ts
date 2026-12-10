@@ -1,13 +1,27 @@
 // Fondos del collage. Las auras (degradados) ya no se ofrecen, pero se siguen dibujando por si un look guardado las usa. Todo se genera por codigo (degradados y ruido), asi que no hay imagenes con derechos de terceros.
-export interface Preset { id: string; label: string }
+export interface Preset { id: string; label: string; src?: string }
 
 export const PRESETS: Preset[] = [
-  { id: 'night', label: 'Starry night' }, { id: 'paper', label: 'Old paper' }, { id: 'velvet', label: 'Red velvet' },
-  { id: 'bone', label: 'Bone' }, { id: 'ink', label: 'Ink' },
-  { id: 'stripes-bw', label: 'Black and white stripes' }, { id: 'stripes-blood', label: 'Blood stripes' }, { id: 'stripes-plum', label: 'Plum stripes' },
-  { id: 'damask-blood', label: 'Blood damask' }, { id: 'damask-green', label: 'Poison green damask' }, { id: 'damask-plum', label: 'Plum damask' },
-  { id: 'harlequin', label: 'Harlequin' }, { id: 'checker', label: 'Checkerboard' },
+  { id: 'img-velvet', label: 'Red velvet', src: '/backgrounds/velvet.webp' }, { id: 'img-paper', label: 'Victorian paper', src: '/backgrounds/victorian-paper.webp' },
+  { id: 'img-plaster', label: 'Cracked plaster', src: '/backgrounds/plaster.webp' },
+  { id: 'ink', label: 'Ink' }, { id: 'bone', label: 'Bone' },
 ]
+
+// fondos con foto (generados con Gemini, tools/make_backgrounds.py): se cargan una vez y se pintan "cover"
+const photos = new Map<string, HTMLImageElement>()
+function photoBackground(ctx: CanvasRenderingContext2D, id: string, w: number, h: number, onReady?: () => void): boolean {
+  const src = PRESETS.find((p) => p.id === id)?.src
+  if (!src) return false
+  const img = photos.get(id)
+  if (img?.complete && img.naturalWidth) {
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * k, ih = img.naturalHeight * k
+    ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih)
+    return true
+  }
+  ctx.fillStyle = '#0e0d0b'; ctx.fillRect(0, 0, w, h)
+  if (!img) { const n = new Image(); n.onload = () => onReady?.(); n.src = src; photos.set(id, n) } else img.addEventListener('load', () => onReady?.(), { once: true })
+  return true
+}
 
 const AURAS: Record<string, [string, string, string]> = {
   'aura-rose': ['#f6b8d8', '#e87aa6', '#fbe4ec'],
@@ -104,11 +118,12 @@ function checker(ctx: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 /** Dibuja el fondo en un canvas del tamano del collage. */
-export function drawBackground(kind: string, value: string, w: number, h: number): HTMLCanvasElement {
+export function drawBackground(kind: string, value: string, w: number, h: number, onReady?: () => void): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = w; c.height = h
   const ctx = c.getContext('2d')!
   const fill = (color: string) => { ctx.fillStyle = color; ctx.fillRect(0, 0, w, h) }
   if (kind === 'color') { fill(value); return c }
+  if (value.startsWith('img-') && photoBackground(ctx, value, w, h, onReady)) return c
   if (STRIPES[value]) { stripes(ctx, w, h, STRIPES[value]); noise(ctx, w, h, 12); return c }
   if (DAMASK[value]) { damask(ctx, w, h, DAMASK[value]); noise(ctx, w, h, 12); return c }
   if (value === 'harlequin') { harlequin(ctx, w, h); noise(ctx, w, h, 12); return c }

@@ -9,6 +9,7 @@ import { PRESETS, drawBackground } from './backgrounds'
 const UNITS: Record<string, number> = { dress: 45, outerwear: 38, bottom: 31, top: 27, shoes: 17, accessory: 15 }
 const unitsOf = (cat: string) => UNITS[cat] ?? 16
 const TOOL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 38 : 30 // lado de cada icono de la barrita (mas grande con el dedo)
+const COARSE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 const TOOLS_H = 6 * TOOL + 5 * 8 // alto de la barrita por prenda
 const S = 720 // el collage se dibuja siempre en 720x1002 (la forma de la abertura del armario); se escala a la pantalla
 const SH = 1002
@@ -50,7 +51,7 @@ function Piece({ item, garment, selected, onSelect, onChange, onLive }: { item: 
           onChange({ x: n.x(), y: n.y(), rotation: n.rotation(), scale: Math.abs(n.scaleX()) / base, flip_x: n.scaleX() < 0 })
         }}
       />
-      {selected && <Transformer ref={tr} keepRatio rotateEnabled enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']} anchorSize={12} borderStroke="#e9dfc8" anchorStroke="#e9dfc8" anchorFill="#0e0d0b" rotateAnchorOffset={28} />}
+      {selected && <Transformer ref={tr} keepRatio rotateEnabled enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']} anchorSize={COARSE ? 26 : 12} borderStroke="#e9dfc8" anchorStroke="#e9dfc8" anchorFill="#0e0d0b" rotateAnchorOffset={COARSE ? 46 : 28} />}
     </>
   )
 }
@@ -156,6 +157,9 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     return () => { cancelAnimationFrame(raf); removeEventListener('wheel', halt); removeEventListener('touchstart', halt) }
   }, [zoomed, skipIntro])
   useEffect(() => { if (!big) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setBig(false) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [big])
+  // movil: el cajon vive dentro de la pagina (no fijo) para que la barra del navegador no lo tape; al abrirlo se hace scroll hasta el
+  const drawerRef = useRef<HTMLElement>(null)
+  useEffect(() => { if (!phone || !showDrawer) return; const t = setTimeout(() => drawerRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), 120); return () => clearTimeout(t) }, [phone, showDrawer])
   const [tick, setTick] = useState(0)
   const [toolsPos, setToolsPos] = useState<{ left: number; top: number } | null>(null)
   const raf = useRef(0)
@@ -178,8 +182,9 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     setBg(editing.layout.background); setName(editing.name); setTags(editing.tags.join(', ')); setSel(null)
   }, [editing])
 
-  const canvas = useMemo(() => drawBackground(bg.kind, bg.value, S, SH), [bg])
-  const thumbs = useMemo(() => PRESETS.map((p) => ({ ...p, url: drawBackground('preset', p.id, 64, 64).toDataURL() })), [])
+  const [bgReady, setBgReady] = useState(0)
+  const canvas = useMemo(() => drawBackground(bg.kind, bg.value, S, SH, () => setBgReady((n) => n + 1)), [bg, bgReady])
+  const thumbs = useMemo(() => PRESETS.map((p) => ({ ...p, url: p.src ?? drawBackground('preset', p.id, 64, 64).toDataURL() })), [])
 
   const patch = useCallback((id: number, p: Partial<Item>) => setItems((a) => a.map((i) => (i.uid === id ? { ...i, ...p } : i))), [])
   const add = (g: Garment, at?: [number, number]) => {
@@ -294,7 +299,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
         {why && <p className="why">“{why}”</p>}
       </div>
 
-      <aside className={`drawer-panel${showDrawer ? ' open' : ''}`} aria-label="Drawer of garments" inert={!showDrawer}>
+      <aside ref={drawerRef} className={`drawer-panel${showDrawer ? ' open' : ''}`} aria-label="Drawer of garments" inert={!showDrawer}>
         <div className="drawer-wrap">
           <button className="drawer-push" onClick={() => setDrawerOpen(false)} aria-label="Close the drawer" title="Close the drawer">{ICONS.push}</button>
           {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
