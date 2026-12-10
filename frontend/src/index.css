@@ -278,3 +278,8 @@ form.panel > button:not(.link) { background-image: url('/gothic/plank-4.webp'); 
 /* encaje bajo la cabecera, por detras de todo el contenido */
 .lace { position: sticky; top: var(--hdr-h, 110px); height: 0; z-index: -1; pointer-events: none; }
 .lace::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 36px; background: url('/gothic/lace-strip.webp') left top / auto 100% repeat-x; opacity: .72; }
+/* ---- encaje de fondo de la cabecera: sin caja, las letras se apoyan sobre el propio encaje ---- */
+.lace { display: none; }
+header { background: none; backdrop-filter: none; position: relative; overflow: visible; text-shadow: 0 0 6px #000, 0 0 14px #000, 0 1px 2px #000; }
+header::before { content: ''; position: absolute; inset: 0 0 -6px; z-index: -1; background: url('/gothic/lace-strip.webp') center top / auto 100% repeat-x; opacity: .26; pointer-events: none; }
+.sky { z-index: -2; }
