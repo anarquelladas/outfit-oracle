@@ -3,6 +3,7 @@ import * as api from './api'
 import type { EventItem, Garment, Outfit } from './api'
 import Closet from './Closet'
 import Looks from './Looks'
+import Margins from './Margins'
 import Planner from './Planner'
 import Studio from './Studio'
 import { useAction } from './hooks'
@@ -27,6 +28,8 @@ function Auth({ onDone }: { onDone: () => void }) {
   }
   return (
     <div className="welcome">
+      <img className="horizon" src="/gothic/church.webp" alt="" draggable={false} aria-hidden="true" />
+      <img className="crucifix" src="/gothic/crucifix.webp" alt="" draggable={false} aria-hidden="true" />
       <p className="tagline">A closet, a canvas and an oracle.</p>
       <p className="small">Photograph your clothes, let the oracle cut them out, and compose looks like a moodboard.</p>
       <form className="panel auth" onSubmit={submit}>
@@ -70,6 +73,7 @@ export default function App() {
     <>
       <div className="sky" aria-hidden="true" />
       <Waking />
+      <Margins view={auth ? tab : 'login'} />
       <header className={tab === 'studio' && auth ? 'compact' : ''}>
         <h1>Outfit Oracle</h1>
         {auth && (
@@ -86,6 +90,9 @@ export default function App() {
           : tab === 'looks' ? <Looks outfits={outfits} reload={reload} onEdit={(id) => { setEditId(id); setTab('studio') }} onNew={() => { setEditId(null); setTab('studio') }} />
           : <Planner outfits={outfits} events={events} reload={reload} />}
       </main>
+      <footer className="credits">
+        Southern gothic motifs, as stamps: Bodie church by Mike McBey (CC BY 2.0) · horseshoe, Auckland Museum (CC BY 4.0) · cow skull, Carol M. Highsmith / Library of Congress · praying hands, A. Durer · sacred heart, Wellcome Collection · lace, Cleveland Museum of Art (CC0) · wooden crucifix, 991joseph (CC0) · planks, Poly Haven (CC0).
+      </footer>
     </>
   )
 }
