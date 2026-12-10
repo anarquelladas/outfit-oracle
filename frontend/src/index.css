@@ -366,3 +366,7 @@ form.panel.row > button.plain { grid-column: 4; grid-row: 1; margin: 0; width: a
 @media (max-width: 900px) { form.panel.row { grid-template-columns: 1fr; row-gap: .6rem; padding: 2rem 2.2rem; } form.panel.row > button.plain { grid-column: 1; grid-row: auto; } }
 form.panel.row { padding-top: 2.1rem; padding-bottom: 3.1rem; }
 form.panel.row { padding-top: 2rem; padding-bottom: 4.4rem; }
+/* selector de archivos = un campo mas, mismo alto y ancho, sin caja dentro de otra */
+form.panel.row { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+form.panel.row input[type='file'] { box-sizing: border-box; width: 100%; height: 2.2rem; padding: 0 .6rem; display: flex; align-items: center; font-size: .72rem; line-height: 1; background: rgba(214, 202, 174, .5); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 2px 6px rgba(0, 0, 0, .3); clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); overflow: hidden; }
+form.panel.row input[type='file']::file-selector-button { background: transparent; box-shadow: none; clip-path: none; border: 0; border-right: 1px solid rgba(233, 223, 200, .4); height: 100%; padding: 0 .7rem 0 0; margin: 0 .6rem 0 0; font-size: .72rem; border-radius: 0; }
