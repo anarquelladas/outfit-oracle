@@ -10,6 +10,7 @@ const UNITS: Record<string, number> = { dress: 45, outerwear: 38, bottom: 31, to
 const unitsOf = (cat: string) => UNITS[cat] ?? 16
 const TOOL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 38 : 30 // lado de cada icono de la barrita (mas grande con el dedo)
 const COARSE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+const EXPAND_MS = 1800 // duracion del zoom de ampliar/reducir (igual en el CSS)
 const TOOLS_H = 6 * TOOL + 5 * 8 // alto de la barrita por prenda
 const S = 720 // el collage se dibuja siempre en 720x1002 (la forma de la abertura del armario); se escala a la pantalla
 const SH = 1002
@@ -135,13 +136,32 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [skipIntro] = useState(() => doorsSeen || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
   const [zoomed, setZoomed] = useState(skipIntro)
   const [introDone, setIntroDone] = useState(skipIntro)
+  // animacion de ampliar/reducir: el armario hace zoom hasta que el lienzo queda a pantalla completa (y al reves hasta encajar de nuevo)
+  const [anim, setAnim] = useState<null | 'exp' | 'con0' | 'con1'>(null)
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const animTimer = useRef<number | undefined>(undefined)
+  const expand = useCallback((then?: () => void) => {
+    if (reduceMotion) { setBig(true); then?.(); return }
+    setAnim('exp')
+    animTimer.current = window.setTimeout(() => { setBig(true); setAnim(null); then?.() }, EXPAND_MS)
+  }, [reduceMotion])
+  const contract = useCallback(() => {
+    if (reduceMotion) { setBig(false); return }
+    setBig(false); setAnim('con0')
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      setAnim('con1')
+      animTimer.current = window.setTimeout(() => setAnim(null), EXPAND_MS)
+    }))
+  }, [reduceMotion])
+  const toggleBig = () => { if (anim) return; if (big) contract(); else expand() }
+  useEffect(() => () => clearTimeout(animTimer.current), [])
   useEffect(() => {
     if (skipIntro) return
-    if (phone) { const t = setTimeout(() => { setBig(true); setIntroDone(true) }, 3500); return () => clearTimeout(t) }
+    if (phone) { const t = setTimeout(() => expand(() => setIntroDone(true)), 1700); return () => clearTimeout(t) }
     const a = setTimeout(() => setZoomed(true), 900)
     const b = setTimeout(() => setIntroDone(true), 3700)
     return () => { clearTimeout(a); clearTimeout(b) }
-  }, [skipIntro, phone])
+  }, [skipIntro, phone, expand])
   // durante el zoom, el scroll sigue al lienzo para que quede en el centro de la ventana
   useEffect(() => {
     if (!zoomed) return
@@ -157,7 +177,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     raf = requestAnimationFrame(tick)
     return () => { cancelAnimationFrame(raf); removeEventListener('wheel', halt); removeEventListener('touchstart', halt) }
   }, [zoomed, skipIntro])
-  useEffect(() => { if (!big) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setBig(false) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [big])
+  useEffect(() => { if (!big) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !anim) contract() }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [big, anim, contract])
   // movil: el cajon vive dentro de la pagina (no fijo) para que la barra del navegador no lo tape; al abrirlo se hace scroll hasta el
   const drawerRef = useRef<HTMLElement>(null)
   useEffect(() => { if (!phone || !showDrawer) return; const t = setTimeout(() => drawerRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), 120); return () => clearTimeout(t) }, [phone, showDrawer])
@@ -262,7 +282,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     })
   }, [sel, items, size, tick])
   return (
-    <section className={`studio${big ? ' big' : ''}${showDrawer ? ' drawer-open' : ''}${zoomed ? ' zoomed' : ''}${introDone ? ' settled' : ''}`}>
+    <section className={`studio${big ? ' big' : ''}${anim ? ` a-${anim}` : ''}${showDrawer ? ' drawer-open' : ''}${zoomed ? ' zoomed' : ''}${introDone ? ' settled' : ''}`}>
       <div className="stage-col">
         <div className="wardrobe">
           <div className="stage-slot">
@@ -275,7 +295,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
               </Stage>
               {items.length === 0 && <p className="empty-hint caps">drag pieces here, or open the drawer</p>}
               <div className="canvas-tools tool-left" role="toolbar" aria-label="Canvas size">
-                <button className="icon-btn" title={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-label={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-pressed={big} onClick={() => setBig((b) => !b)}>{big ? ICONS.shrink : ICONS.expand}</button>
+                <button className="icon-btn" title={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-label={big ? 'Back to the wardrobe' : 'Enlarge the canvas'} aria-pressed={big} onClick={toggleBig}>{big ? ICONS.shrink : ICONS.expand}</button>
               </div>
               <div className="canvas-tools" role="toolbar" aria-label="Studio tools">
                 <button className={`icon-btn tool-drawer${showDrawer ? '' : ' blink'}`} title={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-label={showDrawer ? 'Close the drawer' : 'Open the drawer'} aria-pressed={showDrawer} onClick={() => setDrawerOpen(!showDrawer)}>{ICONS.drawer}</button>

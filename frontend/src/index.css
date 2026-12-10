@@ -591,3 +591,16 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 @keyframes handle-glow { 50% { box-shadow: 0 0 26px 8px rgba(233, 223, 200, .8); } }
 @media (min-width: 701px) { .drawer-push, .drawer-push:hover { right: -1%; left: auto; top: 50%; bottom: auto; width: 9%; height: 25%; transform: translateY(-50%); } }
 @media (max-width: 700px) { .drawer-push, .drawer-push:hover { left: 50%; right: auto; top: 0; bottom: auto; width: 36%; height: 14%; transform: translateX(-50%); } }
+/* ampliar / reducir con zoom: el armario crece hasta que el lienzo ocupa su tamano final (y al reves, hasta encajar en el armario) */
+.studio { --sw: min(100%, calc(var(--avail) * .7186)); --basew: calc(var(--avail) * .8661 * .95); }
+.studio.zoomed { --basew: min(calc(var(--T) / .5836), calc(100vw - 16px)); }
+@media (min-width: 701px) { .studio { --sw: min(100%, 1000px, calc(var(--avail) * 1.05)); } }
+.studio.a-exp .stage-col, .studio.a-con0 .stage-col, .studio.a-con1 .stage-col { grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
+.studio.a-exp .wardrobe, .studio.a-con0 .wardrobe { width: calc(var(--sw) / .5836); max-width: none; margin: calc(var(--sw) * -0.4392) 0 calc(var(--sw) * -0.1475); }
+.studio.a-con1 .wardrobe { width: min(var(--basew), 100%); max-width: none; margin: 0; }
+.studio.a-exp .wardrobe, .studio.a-con1 .wardrobe { transition: width 1.8s cubic-bezier(.65, 0, .25, 1), margin 1.8s cubic-bezier(.65, 0, .25, 1); }
+.studio.a-con0 .wardrobe { transition: none; }
+.studio.a-exp .wardrobe-frame { opacity: 0; transition: opacity 1.8s cubic-bezier(.5, 0, 1, .6); }
+.studio.a-con0 .wardrobe-frame { opacity: 0; transition: none; }
+.studio.a-con1 .wardrobe-frame { opacity: 1; transition: opacity 1.8s cubic-bezier(0, .4, .5, 1); }
+@media (max-width: 960px) { .studio.a-con1 .wardrobe { width: min(var(--basew), 100%); } }
