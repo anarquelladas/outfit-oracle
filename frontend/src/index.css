@@ -408,3 +408,5 @@ form.panel.row input[type='file']::file-selector-button { background: transparen
 .filter-btn:hover { filter: brightness(1.85) saturate(1.1) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
 .filter-btn { filter: brightness(1.6) saturate(.45) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
 .filter-btn:hover { filter: brightness(1.85) saturate(.45) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter-btn { filter: brightness(1.6) saturate(.78) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
+.filter-btn:hover { filter: brightness(1.85) saturate(.78) drop-shadow(0 3px 4px rgba(0, 0, 0, .6)); }
