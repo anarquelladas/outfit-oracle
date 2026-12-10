@@ -2,8 +2,8 @@
 // Capa absoluta sobre toda la pagina, sin capturar clics. En el Studio van por detras del armario (behind).
 type Item = { n: string; l: number; t: number; w: number; r: number; wide?: boolean }
 const ITEMS: Item[] = [
-  { n: 'crucifix', l: 3, t: 9, w: 74, r: -24 },
-  { n: 'key', l: 93, t: 12, w: 96, r: 38 },
+  { n: 'crucifix', l: 3.5, t: 17, w: 74, r: -24 },
+  { n: 'key', l: 93, t: 17, w: 96, r: 38 },
   { n: 'rib', l: 88, t: 26, w: 120, r: -62, wide: true },
   { n: 'heart', l: 2, t: 22, w: 86, r: 12, wide: true },
   { n: 'horseshoe', l: 91, t: 46, w: 92, r: 18 },
@@ -14,7 +14,7 @@ const ITEMS: Item[] = [
   { n: 'vertebra', l: 2, t: 84, w: 82, r: 24 },
   { n: 'feather', l: 87, t: 90, w: 110, r: 64, wide: true },
   { n: 'coins', l: 10, t: 95, w: 90, r: -8, wide: true },
-  { n: 'spur', l: 70, t: 7, w: 70, r: 10, wide: true },
+  { n: 'spur', l: 72, t: 15, w: 70, r: 10, wide: true },
   { n: 'locket', l: 28, t: 98, w: 66, r: 16 },
 ]
 export default function Trinkets({ behind = false }: { behind?: boolean }) {
