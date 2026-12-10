@@ -267,8 +267,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
                 </div>
               )}
             </div>
-            <Doors />
           </div>
+          <div className="door-hole"><Doors /></div>
           <img className="wardrobe-frame" src="/wardrobe-frame.webp" alt="" aria-hidden="true" draggable={false} />
         </div>
       </div>

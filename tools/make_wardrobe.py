@@ -18,7 +18,7 @@ PRESETS = {
 
 if kind == 'catalan':
     import numpy as np, cv2
-    BOX, HOLE = (190, 100, 1260, 1800), (332, 627, 760)  # silueta; hueco cuadrado (x, y, lado) sobre las puertas, dejando columnas a los lados
+    BOX, HOLE = (190, 100, 1260, 1800), (425, 627, 575, 760)  # silueta; hueco (x, y, ancho, alto) = la abertura de las puertas, las columnas quedan por encima del lienzo (que es un cuadrado de 760 centrado detras)
     im = Image.open(src).convert('RGB')
     crop = np.array(im.crop(BOX))
     k = 900 / max(crop.shape[:2]); small = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
@@ -29,13 +29,13 @@ if kind == 'catalan':
     cs, _ = cv2.findContours(fg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     fg = np.zeros_like(fg); cv2.drawContours(fg, [max(cs, key=cv2.contourArea)], -1, 255, -1)
     alpha = cv2.resize(cv2.GaussianBlur(fg, (5, 5), 0), (crop.shape[1], crop.shape[0]), interpolation=cv2.INTER_LINEAR)
-    hx, hy, hs = HOLE
-    doors = im.crop((hx, hy, hx + hs, hy + hs)); doors.save(f'{out}/wardrobe-doors.webp', quality=86)
-    alpha[hy - BOX[1]:hy - BOX[1] + hs, hx - BOX[0]:hx - BOX[0] + hs] = 0
+    hx, hy, hw, hh = HOLE
+    doors = im.crop((hx, hy, hx + hw, hy + hh)); doors.save(f'{out}/wardrobe-doors.webp', quality=86)
+    alpha[hy - BOX[1]:hy - BOX[1] + hh, hx - BOX[0]:hx - BOX[0] + hw] = 0
     frame = im.crop(BOX).convert('RGBA'); frame.putalpha(Image.fromarray(alpha))
     r = 1500 / frame.height; frame = frame.resize((round(frame.width * r), 1500), Image.LANCZOS); frame.save(f'{out}/wardrobe-frame.webp', quality=88)
     W, H = BOX[2] - BOX[0], BOX[3] - BOX[1]
-    print('frame', frame.size, 'aspect', round(W / H, 4), 'slot %', round((hx - BOX[0]) / W * 100, 2), round((hy - BOX[1]) / H * 100, 2), round(hs / W * 100, 2), round(hs / H * 100, 2))
+    print('frame', frame.size, 'aspect', round(W / H, 4), 'hole % (l,t,w,h)', round((hx - BOX[0]) / W * 100, 2), round((hy - BOX[1]) / H * 100, 2), round(hw / W * 100, 2), round(hh / H * 100, 2), '| slot % (l,t,w,h)', round((hx + hw / 2 - hh / 2 - BOX[0]) / W * 100, 2), round((hy - BOX[1]) / H * 100, 2), round(hh / W * 100, 2), round(hh / H * 100, 2))
     sys.exit()
 P = PRESETS[kind]
 
