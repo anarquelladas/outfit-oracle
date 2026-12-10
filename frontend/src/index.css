@@ -359,3 +359,9 @@ form.panel.row > button.plain { grid-column: 1 / -1; justify-self: center; margi
 /* tablon como antes (ancho completo); solo los campos petite y centrados dentro */
 form.panel.row { max-width: none; margin: 0 0 1.6rem; padding: 2.4rem 3.8rem 2.2rem; grid-template-columns: repeat(3, minmax(0, 15rem)); justify-content: center; column-gap: 1.2rem; }
 @media (max-width: 900px) { form.panel.row { grid-template-columns: 1fr; padding: 1.8rem 2.2rem; } }
+
+/* formulario en una sola fila, con el mismo aire arriba y abajo contando el titulo del campo */
+form.panel.row { grid-template-columns: 1.1fr 1fr 1fr auto; column-gap: 1.2rem; row-gap: 0; align-items: end; padding: 2.6rem 3.8rem; max-width: none; }
+form.panel.row > button.plain { grid-column: 4; grid-row: 1; margin: 0; width: auto; height: 2.2rem; padding: 0 1.4rem; justify-self: stretch; align-self: end; }
+@media (max-width: 900px) { form.panel.row { grid-template-columns: 1fr; row-gap: .6rem; padding: 2rem 2.2rem; } form.panel.row > button.plain { grid-column: 1; grid-row: auto; } }
+form.panel.row { padding-top: 2.1rem; padding-bottom: 3.1rem; }
