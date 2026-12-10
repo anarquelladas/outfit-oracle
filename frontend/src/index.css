@@ -550,3 +550,4 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 @supports (height: 100dvh) { .studio { --avail: calc(100dvh - var(--hdr) - 16px); } .modal { max-height: calc(100dvh - 2rem); } .picker { max-height: 70dvh; } }
 @media (max-width: 960px) { @supports (height: 100dvh) { .studio { --avail: calc(100dvh - 120px); } } }
 .studio.settled .wardrobe { transition: none; } /* la animacion de zoom solo en la intro, no al ampliar/reducir el lienzo */
+@media (min-width: 701px) { .studio.big .wardrobe { width: min(100%, 1000px, calc(var(--avail) * 1.05)); } } /* ampliar = lienzo mucho mas grande (se baja con el scroll), no solo sin armario */

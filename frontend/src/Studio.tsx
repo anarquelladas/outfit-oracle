@@ -170,7 +170,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const byId = useMemo(() => new Map(garments.map((g) => [g.id, g])), [garments])
 
   useEffect(() => {
-    const fit = () => setSize(Math.min(S, Math.max(150, (wrap.current?.clientWidth ?? S))))
+    const fit = () => setSize(Math.min(S * 1.5, Math.max(150, (wrap.current?.clientWidth ?? S))))
     fit(); const ro = new ResizeObserver(fit); if (wrap.current) ro.observe(wrap.current.parentElement ?? wrap.current)
     return () => ro.disconnect()
   }, [])
