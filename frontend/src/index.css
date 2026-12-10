@@ -147,7 +147,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .drawer-panel.open { transform: none; pointer-events: auto; }
 .drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 7%; top: 50%; width: 50px; height: 50px; margin-top: -25px; display: grid; place-items: center; cursor: pointer; filter: drop-shadow(0 2px 6px #000); }
 .drawer-push img { width: 30px; height: 30px; object-fit: contain; display: block; filter: brightness(1.05); opacity: .9; animation: tap 1.3s ease-in-out infinite; }
-@keyframes tap { 50% { transform: scale(1.18); } }
+@keyframes tap { 50% { transform: translate(-50%, -50%) scale(1.15); } }
 .drawer-push:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .drawer-wrap { position: relative; }
 .why { max-width: 560px; text-align: center; margin: 1rem auto 0; }
@@ -528,7 +528,7 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 .drawer-push img { width: 30px; height: 30px; }
 /* movil: el boton del cajon va justo debajo del armario, no en la tira de iconos */
 @media (max-width: 700px) {
-  .tool-drawer { display: none; }
+  .tool-drawer { display: grid; }
   .drawer-glow { position: static; display: block; margin: 1rem auto .5rem; left: auto; bottom: auto; top: auto; animation: plaque-glow 2.8s ease-in-out infinite; }
   .credits { padding-bottom: 1.5rem; }
 }
@@ -549,3 +549,67 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 .tray button, .drawer .tray button { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
 @supports (height: 100dvh) { .studio { --avail: calc(100dvh - var(--hdr) - 16px); } .modal { max-height: calc(100dvh - 2rem); } .picker { max-height: 70dvh; } }
 @media (max-width: 960px) { @supports (height: 100dvh) { .studio { --avail: calc(100dvh - 120px); } } }
+.studio.settled .wardrobe { transition: none; } /* la animacion de zoom solo en la intro, no al ampliar/reducir el lienzo */
+@media (min-width: 701px) { .studio.big .wardrobe { width: min(100%, 1000px, calc(var(--avail) * 1.05)); } } /* ampliar = lienzo mucho mas grande (se baja con el scroll), no solo sin armario */
+/* cajon: en escritorio sale del lateral izquierdo (como al principio); desde abajo sobre el lienzo solo en movil */
+@media (min-width: 701px) {
+  .drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); bottom: auto; right: auto; left: 12px; margin: calc(var(--dw) * -0.6052) 0 0 0; --dw: min(calc((100vh - var(--hdr) - 56px) * .823), 640px, 38vw); width: var(--dw); max-height: none; transform: translateX(calc(-100% - 24px)); visibility: visible; opacity: 1; }
+  .drawer-panel.open { transform: none; }
+  .studio.drawer-open:not(.big) .stage-col { transform: translateX(calc((var(--dw) + 36px) / 2)); }
+  .studio.drawer-open.zoomed:not(.big) .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - var(--dw) - 80px)); }
+  .drawer-wrap { margin: 0 0 .4rem; width: var(--dw); }
+  .drawer { aspect-ratio: 991 / 1200; }
+  .drawer > img { position: absolute; left: 50%; top: 50%; width: 100cqh; height: 100cqw; transform: translate(-50%, -50%) rotate(-90deg); }
+  .drawer-floor { left: 11.66%; top: 10.29%; width: 70.45%; height: 79.59%; }
+  .drawer-push, .drawer-push:hover { right: 7%; left: auto; top: 50%; bottom: auto; margin: -27px 0 0 0; width: 54px; height: 54px; }
+  .drawer-push img { width: 34px; height: 34px; }
+}
+/* movil: el cajon viene de abajo, asi que el frente con el tirador queda arriba (borde que avanza) */
+@media (max-width: 700px) {
+  .drawer > img { transform: rotate(180deg); }
+  .drawer-floor { left: 10.29%; top: 17.89%; }
+  .drawer-push, .drawer-push:hover { top: 1%; bottom: auto; }
+}
+/* movil: el cajon se desliza desde el borde inferior del estudio (sin fundido en mitad de la pagina) */
+@media (max-width: 700px) {
+  .studio { overflow: clip; }
+  .drawer-panel { opacity: 1; transform: translate(-50%, 105%); transition: transform .6s cubic-bezier(.65, 0, .25, 1), visibility 0s linear .6s; }
+  .drawer-panel.open { opacity: 1; transform: translate(-50%, 0); transition: transform .6s cubic-bezier(.65, 0, .25, 1), visibility 0s; }
+}
+/* boton del cajon arriba, solo en movil, parpadeando para que se vea */
+.tool-drawer { display: none; }
+@media (max-width: 700px) {
+  .tool-drawer { display: grid; }
+  .tool-drawer.blink { border-radius: 50%; animation: drawer-blink 1.5s ease-in-out infinite; }
+  .drawer-glow { display: none; }
+}
+@keyframes drawer-blink { 0%, 100% { box-shadow: 0 0 0 0 rgba(233, 223, 200, 0); opacity: .75; transform: scale(1); } 50% { box-shadow: 0 0 14px 5px rgba(233, 223, 200, .55); opacity: 1; transform: scale(1.14); } }
+/* el tirador ilumina y es el boton de cerrar; el simbolo (destello) queda alrededor */
+.drawer-push, .drawer-push:hover { border-radius: 12px; background: none; box-shadow: none; margin: 0; filter: none; overflow: visible; }
+.drawer-push::before { content: ''; position: absolute; inset: -4px; border-radius: 14px; box-shadow: 0 0 14px 3px rgba(233, 223, 200, .45); animation: handle-glow 1.7s ease-in-out infinite; pointer-events: none; }
+.drawer-push img { position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; max-width: none; transform: translate(-50%, -50%); opacity: .5; pointer-events: none; z-index: -1; filter: brightness(1.9) drop-shadow(0 0 4px #000); animation: tap 1.7s ease-in-out infinite; }
+@keyframes handle-glow { 50% { box-shadow: 0 0 26px 8px rgba(233, 223, 200, .8); } }
+@media (min-width: 701px) { .drawer-push, .drawer-push:hover { right: -1%; left: auto; top: 50%; bottom: auto; width: 9%; height: 25%; transform: translateY(-50%); } }
+@media (max-width: 700px) { .drawer-push, .drawer-push:hover { left: 50%; right: auto; top: 0; bottom: auto; width: 36%; height: 14%; transform: translateX(-50%); } }
+/* ampliar / reducir con zoom: el armario crece hasta que el lienzo ocupa su tamano final (y al reves, hasta encajar en el armario) */
+.studio { --sw: min(100%, calc(var(--avail) * .7186)); --basew: calc(var(--avail) * .8661 * .95); }
+.studio.zoomed { --basew: min(calc(var(--T) / .5836), calc(100vw - 16px)); }
+@media (min-width: 701px) { .studio { --sw: min(100%, 1000px, calc(var(--avail) * 1.05)); } }
+.studio.a-exp .stage-col, .studio.a-con0 .stage-col, .studio.a-con1 .stage-col { grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
+.studio.a-exp .wardrobe, .studio.a-con0 .wardrobe { width: calc(var(--sw) / .5836); max-width: none; margin: calc(var(--sw) * -0.4392) 0 calc(var(--sw) * -0.1475); }
+.studio.a-con1 .wardrobe { width: min(var(--basew), 100%); max-width: none; margin: 0; }
+.studio.a-exp .wardrobe, .studio.a-con1 .wardrobe { transition: width 1.8s cubic-bezier(.65, 0, .25, 1), margin 1.8s cubic-bezier(.65, 0, .25, 1); }
+.studio.a-con0 .wardrobe { transition: none; }
+.studio.a-exp .wardrobe-frame { opacity: 0; transition: opacity 1.8s cubic-bezier(.5, 0, 1, .6); }
+.studio.a-con0 .wardrobe-frame { opacity: 0; transition: none; }
+.studio.a-con1 .wardrobe-frame { opacity: 1; transition: opacity 1.8s cubic-bezier(0, .4, .5, 1); }
+@media (max-width: 960px) { .studio.a-con1 .wardrobe { width: min(var(--basew), 100%); } }
+/* el tirador mismo brilla (la silueta del mango, no un recuadro) y es el boton de cerrar */
+.drawer-push, .drawer-push:hover { background: url('/handle-right.webp') center / 100% 100% no-repeat; border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 3px rgba(233, 223, 200, .8)) drop-shadow(0 0 9px rgba(233, 223, 200, .55)); animation: handle-shine 1.8s ease-in-out infinite; overflow: visible; }
+.drawer-push::before { content: none; }
+.drawer-push::after { content: ''; position: absolute; inset: -10px; }
+.drawer-push img { display: none; }
+@keyframes handle-shine { 50% { filter: brightness(1.45) drop-shadow(0 0 5px rgba(233, 223, 200, 1)) drop-shadow(0 0 16px rgba(233, 223, 200, .85)); } }
+@media (min-width: 701px) { .drawer-push, .drawer-push:hover { left: 93.8%; right: auto; top: 35.8%; bottom: auto; width: 6.2%; height: 28.3%; margin: 0; transform: none; } }
+@media (max-width: 700px) { .drawer-push, .drawer-push:hover { background-image: url('/handle-top.webp'); left: 35.8%; right: auto; top: 0; bottom: auto; width: 28.3%; height: 6.2%; margin: 0; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .drawer-push, .drawer-push:hover { animation: none; } }

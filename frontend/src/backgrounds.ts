@@ -2,8 +2,17 @@
 export interface Preset { id: string; label: string; src?: string }
 
 export const PRESETS: Preset[] = [
-  { id: 'img-velvet', label: 'Red velvet', src: '/backgrounds/velvet.webp' }, { id: 'img-paper', label: 'Victorian paper', src: '/backgrounds/victorian-paper.webp' },
+  { id: 'img-velvet', label: 'Red velvet', src: '/backgrounds/velvet.webp' },
+  { id: 'img-paper', label: 'Victorian paper', src: '/backgrounds/victorian-paper.webp' },
+  { id: 'img-old-letter', label: 'Old letter', src: '/backgrounds/old-letter.webp' },
+  { id: 'img-burnt-paper', label: 'Burnt paper', src: '/backgrounds/burnt-paper.webp' },
+  { id: 'img-lace-black', label: 'Black lace', src: '/backgrounds/lace-black.webp' },
+  { id: 'img-lace-bone', label: 'Bone lace', src: '/backgrounds/lace-bone.webp' },
   { id: 'img-plaster', label: 'Cracked plaster', src: '/backgrounds/plaster.webp' },
+  { id: 'img-deer', label: 'Deer', src: '/backgrounds/deer.webp' },
+  { id: 'img-leopard', label: 'Leopard', src: '/backgrounds/leopard.webp' },
+  { id: 'img-tiger', label: 'Tiger', src: '/backgrounds/tiger.webp' },
+  { id: 'img-snake', label: 'Snake', src: '/backgrounds/snake.webp' },
   { id: 'ink', label: 'Ink' }, { id: 'bone', label: 'Bone' },
 ]
 
