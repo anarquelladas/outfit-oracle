@@ -3,6 +3,10 @@ export interface Outfit { id: number; name: string; note: string; garments: Garm
 export interface EventItem { id: number; title: string; day: string; outfit_id: number | null }
 export interface Suggestion { garment_ids: number[]; reasoning: string }
 
+// En produccion la API vive en otro dominio: VITE_API_URL=https://...onrender.com (sin barra final)
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? ''
+export const uploadUrl = (image: string) => `${BASE}/uploads/${image}`
+
 let token = localStorage.getItem('oo-token') ?? ''
 export const isLoggedIn = () => token !== ''
 export function logout() { token = ''; localStorage.removeItem('oo-token') }
@@ -10,7 +14,7 @@ export function logout() { token = ''; localStorage.removeItem('oo-token') }
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers)
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  const res = await fetch(`/api${path}`, { ...init, headers })
+  const res = await fetch(`${BASE}/api${path}`, { ...init, headers })
   if (res.status === 401 && token) logout()
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
@@ -31,7 +35,7 @@ export async function demoLogin() {
   token = r.access_token
   localStorage.setItem('oo-token', token)
 }
-export const demoAvailable = () => fetch('/api/health').then((r) => r.json()).then((d) => d.demo === true).catch(() => false)
+export const demoAvailable = () => fetch(`${BASE}/api/health`).then((r) => r.json()).then((d) => d.demo === true).catch(() => false)
 export const register = (username: string, email: string, password: string) => call('/auth/register', json('POST', { username, email, password }))
 
 export const getGarments = () => call<Garment[]>('/garments')

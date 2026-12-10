@@ -72,7 +72,7 @@ function Closet({ garments, reload }: { garments: Garment[]; reload: () => void 
       <ul className="grid">
         {garments.map((g) => (
           <li key={g.id} className="card">
-            <img src={`/uploads/${g.image}`} alt={`${g.color} ${g.category}`.trim() || 'garment'} loading="lazy" />
+            <img src={api.uploadUrl(g.image)} alt={`${g.color} ${g.category}`.trim() || 'garment'} loading="lazy" />
             <p className="caps">{g.category || 'untagged'}</p>
             <p className="small">{[g.color, g.style, g.brand].filter(Boolean).join(' · ')}</p>
             <button className="link" onClick={() => run(async () => { await api.deleteGarment(g.id); reload() })}>Remove</button>
@@ -109,7 +109,7 @@ function Outfits({ garments, outfits, reload }: { garments: Garment[]; outfits: 
           {garments.map((g) => (
             <li key={g.id}>
               <button className={`pick ${picked.includes(g.id) ? 'on' : ''}`} aria-pressed={picked.includes(g.id)} onClick={() => toggle(g.id)}>
-                <img src={`/uploads/${g.image}`} alt={g.category || 'garment'} loading="lazy" />
+                <img src={api.uploadUrl(g.image)} alt={g.category || 'garment'} loading="lazy" />
               </button>
             </li>
           ))}
@@ -123,7 +123,7 @@ function Outfits({ garments, outfits, reload }: { garments: Garment[]; outfits: 
       <ul className="grid">
         {outfits.map((o) => (
           <li key={o.id} className="card">
-            <div className="stack">{o.garments.map((g) => <img key={g.id} src={`/uploads/${g.image}`} alt={g.category} loading="lazy" />)}</div>
+            <div className="stack">{o.garments.map((g) => <img key={g.id} src={api.uploadUrl(g.image)} alt={g.category} loading="lazy" />)}</div>
             <p className="caps">{o.name || 'Untitled'}</p>
             <button className="link" onClick={() => run(async () => { await api.deleteOutfit(o.id); reload() })}>Remove</button>
           </li>

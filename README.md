@@ -36,3 +36,7 @@ cd frontend && npm install && npm run dev    # http://localhost:5173
 Alembic migrations · Postgres · demo deployment with sample data · social features (follow, likes) from the original.
 
 Font: Billa Mount. Part of my portfolio.
+
+## Deploy (free tier)
+- **API → Render:** use the blueprint in `render.yaml` (New → Blueprint → this repo). Set `GEMINI_API_KEY` and `CORS_ORIGINS` (the frontend URL) when asked. The free tier sleeps when idle and has no persistent disk, which is fine for a guest demo.
+- **Frontend → Cloudflare Pages:** root `frontend`, build `npm run build`, output `dist`, `NODE_VERSION=22`, and the variable `VITE_API_URL` = the Render URL (no trailing slash).
