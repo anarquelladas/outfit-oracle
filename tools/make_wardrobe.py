@@ -18,7 +18,7 @@ PRESETS = {
 
 if kind == 'catalan':
     import numpy as np, cv2
-    BOX, HOLE = (190, 100, 1260, 1800), (425, 559, 587, 896)  # silueta; hueco (x, y, ancho, alto) = la abertura de las puertas, las columnas quedan por encima del lienzo (un cuadrado del alto de la abertura, centrado detras)
+    BOX, HOLE = (190, 100, 1260, 1800), (440, 559, 572, 896)  # silueta; hueco (x, y, ancho, alto) = la abertura de las puertas, las columnas quedan por encima del lienzo (un cuadrado del alto de la abertura, centrado detras)
     im = Image.open(src).convert('RGB')
     crop = np.array(im.crop(BOX))
     k = 900 / max(crop.shape[:2]); small = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
@@ -31,7 +31,10 @@ if kind == 'catalan':
     alpha = cv2.resize(cv2.GaussianBlur(fg, (5, 5), 0), (crop.shape[1], crop.shape[0]), interpolation=cv2.INTER_LINEAR)
     hx, hy, hw, hh = HOLE
     doors = im.crop((hx, hy, hx + hw, hy + hh)); doors.save(f'{out}/wardrobe-doors.webp', quality=86)
-    alpha[hy - BOX[1]:hy - BOX[1] + hh, hx - BOX[0]:hx - BOX[0] + hw] = 0
+    # hueco en cruz: ancho en el medio (entre capiteles y pedestales) y mas estrecho arriba y abajo, para que las columnas queden enteras por encima del lienzo
+    CX0, CX1, MY0, MY1 = 452, 994, 616, 1420
+    alpha[hy - BOX[1]:hy - BOX[1] + hh, CX0 - BOX[0]:CX1 - BOX[0]] = 0
+    alpha[MY0 - BOX[1]:MY1 - BOX[1], hx - BOX[0]:hx - BOX[0] + hw] = 0
     frame = im.crop(BOX).convert('RGBA'); frame.putalpha(Image.fromarray(alpha))
     r = 1500 / frame.height; frame = frame.resize((round(frame.width * r), 1500), Image.LANCZOS); frame.save(f'{out}/wardrobe-frame.webp', quality=88)
     W, H = BOX[2] - BOX[0], BOX[3] - BOX[1]
