@@ -507,3 +507,7 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 .day:nth-child(4n) .add { background-image: url('/gothic/plank-8.webp'); }
 .day .add:hover, .day .add:focus-visible { background-color: transparent; filter: brightness(2) saturate(.78) drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
 @media (max-width: 600px) { .day .add { width: 100%; } }
+/* planner: el + es solo un signo en hueso, sin caja ni tablon */
+.day .add, .day:nth-child(3n) .add, .day:nth-child(4n) .add { background: none; filter: none; width: 1.6rem; height: 1.6rem; color: var(--ink); font-family: var(--caps); font-size: 1.35rem; opacity: .6; text-shadow: 0 1px 3px #000; transition: opacity .2s; padding: 0; }
+.day .add:hover, .day .add:focus-visible { background: none; filter: none; opacity: 1; }
+@media (max-width: 600px) { .day .add { width: 100%; } }
