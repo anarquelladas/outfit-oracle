@@ -5,7 +5,7 @@ const ITEMS: Item[] = [
   { n: 'crucifix', l: 3, t: 9, w: 74, r: -24 },
   { n: 'key', l: 93, t: 12, w: 96, r: 38 },
   { n: 'rib', l: 88, t: 26, w: 120, r: -62, wide: true },
-  { n: 'heart', l: 1.5, t: 31, w: 86, r: 12, wide: true },
+  { n: 'heart', l: 2, t: 22, w: 86, r: 12, wide: true },
   { n: 'horseshoe', l: 91, t: 46, w: 92, r: 18 },
   { n: 'birdskull', l: 5, t: 62, w: 84, r: -18, wide: true },
   { n: 'rosary', l: 82, t: 62, w: 118, r: 20, wide: true },
