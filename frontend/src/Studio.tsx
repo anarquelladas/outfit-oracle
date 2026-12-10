@@ -60,7 +60,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const editing = outfits.find((o) => o.id === editId) ?? null
   const uid = useRef(1)
   const [items, setItems] = useState<Item[]>([])
-  const [bg, setBg] = useState<Bg>({ kind: 'preset', value: 'aura-dusk' })
+  const [bg, setBg] = useState<Bg>({ kind: 'preset', value: 'damask-plum' })
   const [name, setName] = useState('')
   const [tags, setTags] = useState('')
   const [sel, setSel] = useState<number | null>(null)
@@ -184,8 +184,12 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
           <h2>Background</h2>
           <div className="swatches">
             {thumbs.map((t) => <button key={t.id} className={`swatch ${bg.kind === 'preset' && bg.value === t.id ? 'on' : ''}`} style={{ backgroundImage: `url(${t.url})` }} title={t.label} aria-label={t.label} aria-pressed={bg.kind === 'preset' && bg.value === t.id} onClick={() => setBg({ kind: 'preset', value: t.id })} />)}
-            <label className="swatch color" title="Pick any colour"><input type="color" value={bg.kind === 'color' ? bg.value : '#171511'} onChange={(e) => setBg({ kind: 'color', value: e.target.value })} aria-label="Custom background colour" /></label>
           </div>
+          <label className={`colour-row ${bg.kind === 'color' ? 'on' : ''}`}>
+            <span>Solid colour</span>
+            <input type="color" value={bg.kind === 'color' ? bg.value : '#171511'} onChange={(e) => setBg({ kind: 'color', value: e.target.value })} aria-label="Custom background colour" />
+            <code>{bg.kind === 'color' ? bg.value : 'pick one'}</code>
+          </label>
         </div>
 
         <div className="panel">

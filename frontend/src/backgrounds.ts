@@ -1,11 +1,12 @@
-// Fondos del collage. Todo se genera por codigo (degradados y ruido), asi que no hay imagenes con derechos de terceros.
+// Fondos del collage. Las auras (degradados) ya no se ofrecen, pero se siguen dibujando por si un look guardado las usa. Todo se genera por codigo (degradados y ruido), asi que no hay imagenes con derechos de terceros.
 export interface Preset { id: string; label: string }
 
 export const PRESETS: Preset[] = [
-  { id: 'aura-rose', label: 'Rose aura' }, { id: 'aura-peach', label: 'Peach aura' }, { id: 'aura-dusk', label: 'Dusk aura' },
-  { id: 'aura-sage', label: 'Sage aura' }, { id: 'aura-blue', label: 'Midnight aura' }, { id: 'aura-blood', label: 'Blood aura' },
   { id: 'night', label: 'Starry night' }, { id: 'paper', label: 'Old paper' }, { id: 'velvet', label: 'Red velvet' },
   { id: 'bone', label: 'Bone' }, { id: 'ink', label: 'Ink' },
+  { id: 'stripes-bw', label: 'Black and white stripes' }, { id: 'stripes-blood', label: 'Blood stripes' }, { id: 'stripes-plum', label: 'Plum stripes' },
+  { id: 'damask-blood', label: 'Blood damask' }, { id: 'damask-green', label: 'Poison green damask' }, { id: 'damask-plum', label: 'Plum damask' },
+  { id: 'harlequin', label: 'Harlequin' }, { id: 'checker', label: 'Checkerboard' },
 ]
 
 const AURAS: Record<string, [string, string, string]> = {
@@ -26,12 +27,92 @@ function noise(ctx: CanvasRenderingContext2D, w: number, h: number, amount: numb
   ctx.putImageData(d, 0, 0)
 }
 
+// Papeles pintados: rayas onduladas tipo Burton, damasco victoriano, arlequin y tablero. Todo trazado por codigo.
+const STRIPES: Record<string, [string, string]> = {
+  'stripes-bw': ['#0c0b0b', '#ece6d6'], 'stripes-blood': ['#1a0508', '#8a1a2b'], 'stripes-plum': ['#150f1f', '#4a3468'],
+}
+const DAMASK: Record<string, [string, string]> = {
+  'damask-blood': ['#2a0810', '#611a2a'], 'damask-green': ['#0f1f19', '#34543f'], 'damask-plum': ['#150f20', '#40305c'],
+}
+
+function vignette(ctx: CanvasRenderingContext2D, w: number, h: number, strength: number) {
+  const g = ctx.createRadialGradient(w / 2, h / 2, w * 0.25, w / 2, h / 2, Math.hypot(w, h) / 2)
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${strength})`)
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h)
+}
+
+function stripes(ctx: CanvasRenderingContext2D, w: number, h: number, [dark, light]: [string, string]) {
+  const n = 9, sw = w / n, amp = w * 0.018
+  ctx.fillStyle = dark; ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = light
+  for (let i = -1; i < n + 1; i += 2) {
+    const edge = (x: number, y: number, k: number) => x + Math.sin((y / h) * Math.PI * 3 + k * 0.7) * amp
+    ctx.beginPath()
+    for (let y = 0; y <= h; y += 6) ctx.lineTo(edge(i * sw, y, i), y)
+    for (let y = h; y >= 0; y -= 6) ctx.lineTo(edge((i + 1) * sw, y, i + 1), y)
+    ctx.fill()
+  }
+  vignette(ctx, w, h, 0.55)
+}
+
+/** Un adorno de damasco, simetrico, de radio s centrado en (0,0). */
+function ornament(ctx: CanvasRenderingContext2D, s: number) {
+  for (const m of [1, -1]) {
+    ctx.save(); ctx.scale(m, 1)
+    ctx.beginPath(); ctx.moveTo(0, -s)                                   // hoja grande
+    ctx.bezierCurveTo(s * 0.62, -s * 0.78, s * 0.58, -s * 0.18, s * 0.1, 0)
+    ctx.bezierCurveTo(s * 0.55, s * 0.2, s * 0.5, s * 0.62, 0, s)
+    ctx.bezierCurveTo(s * 0.26, s * 0.55, s * 0.24, s * 0.22, 0, s * 0.1)
+    ctx.bezierCurveTo(s * 0.22, -s * 0.1, s * 0.22, -s * 0.5, 0, -s)
+    ctx.fill()
+    ctx.beginPath(); ctx.moveTo(s * 0.18, -s * 0.12)                     // zarcillo
+    ctx.bezierCurveTo(s * 0.5, -s * 0.2, s * 0.62, -s * 0.02, s * 0.5, s * 0.12)
+    ctx.bezierCurveTo(s * 0.44, s * 0.2, s * 0.34, s * 0.12, s * 0.4, s * 0.04)
+    ctx.lineWidth = s * 0.05; ctx.stroke()
+    ctx.restore()
+  }
+  ctx.beginPath(); ctx.arc(0, 0, s * 0.09, 0, 7); ctx.fill()
+}
+
+function damask(ctx: CanvasRenderingContext2D, w: number, h: number, [base, motif]: [string, string]) {
+  ctx.fillStyle = base; ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = motif; ctx.strokeStyle = motif
+  const cw = w / 3, ch = h / 3.4
+  for (let j = -1; j < 5; j++) for (let i = -1; i < 4; i++) {
+    ctx.save(); ctx.translate(i * cw, j * ch); ornament(ctx, ch * 0.46); ctx.restore()           // adorno grande
+    ctx.save(); ctx.translate((i + 0.5) * cw, (j + 0.5) * ch); ctx.scale(0.55, 0.55); ctx.rotate(Math.PI / 2); ornament(ctx, ch * 0.4); ctx.restore() // pequeno entre medias
+  }
+  vignette(ctx, w, h, 0.5)
+}
+
+function harlequin(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const n = 6, dw = w / n, dh = dw * 1.5
+  ctx.fillStyle = '#12090c'; ctx.fillRect(0, 0, w, h)
+  for (let j = -1; j < h / dh * 2 + 2; j++) for (let i = -1; i < n + 1; i++) {
+    const cx = i * dw + (j % 2 ? dw / 2 : 0), cy = j * dh / 2
+    ctx.beginPath(); ctx.moveTo(cx, cy - dh / 2); ctx.lineTo(cx + dw / 2, cy); ctx.lineTo(cx, cy + dh / 2); ctx.lineTo(cx - dw / 2, cy); ctx.closePath()
+    ctx.fillStyle = j % 2 ? '#5b1523' : '#0b0708' // columnas alternas, como un arlequin clasico
+    ctx.fill(); ctx.strokeStyle = '#d8cdb4'; ctx.lineWidth = w * 0.004; ctx.stroke()
+  }
+  vignette(ctx, w, h, 0.5)
+}
+
+function checker(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const n = 8, t = w / n
+  for (let j = 0; j < Math.ceil(h / t); j++) for (let i = 0; i < n; i++) { ctx.fillStyle = (i + j) % 2 ? '#0c0b0b' : '#ece6d6'; ctx.fillRect(i * t, j * t, t, t) }
+  vignette(ctx, w, h, 0.5)
+}
+
 /** Dibuja el fondo en un canvas del tamano del collage. */
 export function drawBackground(kind: string, value: string, w: number, h: number): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = w; c.height = h
   const ctx = c.getContext('2d')!
   const fill = (color: string) => { ctx.fillStyle = color; ctx.fillRect(0, 0, w, h) }
   if (kind === 'color') { fill(value); return c }
+  if (STRIPES[value]) { stripes(ctx, w, h, STRIPES[value]); noise(ctx, w, h, 12); return c }
+  if (DAMASK[value]) { damask(ctx, w, h, DAMASK[value]); noise(ctx, w, h, 12); return c }
+  if (value === 'harlequin') { harlequin(ctx, w, h); noise(ctx, w, h, 12); return c }
+  if (value === 'checker') { checker(ctx, w, h); noise(ctx, w, h, 10); return c }
   const aura = AURAS[value]
   if (aura) {
     const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.hypot(w, h) / 2)
