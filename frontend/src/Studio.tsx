@@ -135,7 +135,32 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [big, setBig] = useState(false)
   const [ratios, setRatios] = useState<Record<number, number>>({})
   const packed = useMemo(() => [...garments].sort((a, b) => unitsOf(b.category) - unitsOf(a.category)), [garments])
-  const [showDrawer, setDrawerOpen] = useState(true) // el cajon empieza abierto y se cierra/abre con el icono
+  const [showDrawer, setDrawerOpen] = useState(false) // el cajon se abre con el brillo de la derecha o con el icono
+  // intro: el armario aparece entero y centrado; al abrirse las puertas se hace zoom hasta que el lienzo queda amplio
+  const [skipIntro] = useState(() => doorsSeen || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+  const [zoomed, setZoomed] = useState(skipIntro)
+  const [introDone, setIntroDone] = useState(skipIntro)
+  useEffect(() => {
+    if (skipIntro) return
+    const a = setTimeout(() => setZoomed(true), 900)
+    const b = setTimeout(() => setIntroDone(true), 3400)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, [skipIntro])
+  // durante el zoom, el scroll sigue al lienzo para que quede en el centro de la ventana
+  useEffect(() => {
+    if (!zoomed) return
+    const hdr = document.querySelector('header')?.getBoundingClientRect().height ?? 80
+    const end = performance.now() + (skipIntro ? 0 : 2600); let raf = 0, stop = false
+    const halt = () => { stop = true }
+    addEventListener('wheel', halt, { passive: true }); addEventListener('touchstart', halt, { passive: true })
+    const tick = () => {
+      const r = document.querySelector('.stage-slot')?.getBoundingClientRect()
+      if (r && !stop) scrollBy(0, r.top + r.height / 2 - (hdr + (innerHeight - hdr) / 2))
+      if (performance.now() < end && !stop) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); removeEventListener('wheel', halt); removeEventListener('touchstart', halt) }
+  }, [zoomed, skipIntro])
   useEffect(() => { if (!big) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setBig(false) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [big])
   const [tick, setTick] = useState(0)
   const [toolsPos, setToolsPos] = useState<{ left: number; top: number } | null>(null)
@@ -237,7 +262,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     })
   }, [sel, items, size, tick])
   return (
-    <section className={`studio${big ? ' big' : ''}${showDrawer ? ' drawer-open' : ''}`}>
+    <section className={`studio${big ? ' big' : ''}${showDrawer ? ' drawer-open' : ''}${zoomed ? ' zoomed' : ''}`}>
       <div className="stage-col">
         <div className="wardrobe">
           <div className="stage-slot">
@@ -298,6 +323,10 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
         <p className="small">Click a piece to move, resize, rotate or reorder it · Delete removes it.</p>
         {why && <p className="why">“{why}”</p>}
       </aside>
+
+      {introDone && !showDrawer && (
+        <button className="drawer-glow" onClick={() => setDrawerOpen(true)} aria-label="Open the drawer" title="Open the drawer">{ICONS.drawer}</button>
+      )}
 
       {modal === 'bg' && (
         <Modal title="Background" onClose={closeModal}>
