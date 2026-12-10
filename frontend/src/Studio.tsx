@@ -47,6 +47,22 @@ function Piece({ item, garment, selected, onSelect, onChange }: { item: Item; ga
   )
 }
 
+// Puertas de armario sobre el lienzo: se abren una vez por carga de pagina (no con prefers-reduced-motion)
+let doorsSeen = false
+function Doors() {
+  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [phase, setPhase] = useState<'closed' | 'open' | 'done'>(doorsSeen || reduce ? 'done' : 'closed')
+  useEffect(() => {
+    if (phase !== 'closed') return
+    doorsSeen = true
+    const a = setTimeout(() => setPhase('open'), 900)
+    const b = setTimeout(() => setPhase('done'), 900 + 2400)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, [phase])
+  if (phase === 'done') return null
+  return <div className={`doors ${phase}`} aria-hidden="true"><div className="door door-l"><i /></div><div className="door door-r"><i /></div></div>
+}
+
 // Tamano inicial segun la categoria: un anillo no debe entrar tan grande como un vestido
 const START: Record<string, number> = { dress: 1.15, top: 0.8, bottom: 0.95, outerwear: 1, shoes: 0.7, accessory: 0.5 }
 const startScale = (g: Garment) => START[g.category] ?? 0.9
@@ -60,7 +76,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const editing = outfits.find((o) => o.id === editId) ?? null
   const uid = useRef(1)
   const [items, setItems] = useState<Item[]>([])
-  const [bg, setBg] = useState<Bg>({ kind: 'preset', value: 'damask-plum' })
+  const [bg, setBg] = useState<Bg>({ kind: 'preset', value: 'ink' })
   const [name, setName] = useState('')
   const [tags, setTags] = useState('')
   const [sel, setSel] = useState<number | null>(null)
@@ -167,6 +183,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             </Layer>
           </Stage>
           {items.length === 0 && <p className="empty-hint caps">drag pieces here, or tap them below</p>}
+          <Doors />
         </div>
         <div className="toolbar" role="toolbar" aria-label="Selected piece">
           <button disabled={!selected} onClick={() => move('front')}>to front</button>
@@ -180,8 +197,24 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
       </div>
 
       <aside className="side-col">
-        <div className="panel">
-          <h2>Background</h2>
+        <div className="drawer-wrap">
+          <h2>Closet</h2>
+          {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
+          <div className="drawer"><div className="drawer-in">
+          <ul className="tray">
+            {garments.map((g) => (
+              <li key={g.id} data-cat={g.category || 'other'}>
+                <button title={[g.color, g.category].filter(Boolean).join(' ')} draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
+                  <img src={api.uploadUrl(g.image)} alt="" draggable={false} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          </div></div>
+        </div>
+
+        <details className="panel bg-panel">
+          <summary><h2>Background</h2></summary>
           <div className="swatches">
             {thumbs.map((t) => <button key={t.id} className={`swatch ${bg.kind === 'preset' && bg.value === t.id ? 'on' : ''}`} style={{ backgroundImage: `url(${t.url})` }} title={t.label} aria-label={t.label} aria-pressed={bg.kind === 'preset' && bg.value === t.id} onClick={() => setBg({ kind: 'preset', value: t.id })} />)}
           </div>
@@ -190,21 +223,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             <input type="color" value={bg.kind === 'color' ? bg.value : '#171511'} onChange={(e) => setBg({ kind: 'color', value: e.target.value })} aria-label="Custom background colour" />
             <code>{bg.kind === 'color' ? bg.value : 'pick one'}</code>
           </label>
-        </div>
-
-        <div className="panel">
-          <h2>Closet</h2>
-          {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
-          <ul className="tray">
-            {garments.map((g) => (
-              <li key={g.id}>
-                <button draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
-                  <img src={api.uploadUrl(g.image)} alt="" draggable={false} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        </details>
 
         <div className="panel">
           <h2>The oracle</h2>

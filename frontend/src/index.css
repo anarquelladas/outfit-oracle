@@ -120,3 +120,71 @@ main { padding-top: .6rem; }
 .colour-row.on { border-color: var(--ink); }
 .colour-row input[type='color'] { width: 48px; height: 32px; padding: 0; background: none; cursor: pointer; flex: none; }
 .colour-row code { margin-left: auto; font-family: var(--serif); color: var(--ink-dim); font-size: .95rem; text-transform: uppercase; }
+
+/* inventario: sin casillas ni marcos, cada prenda con su tamano segun lo que es, sin solaparse */
+.tray { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: .9rem 1.1rem; padding: .3rem .2rem; max-height: 440px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.tray li { aspect-ratio: auto; flex: none; --h: 84px; }
+.tray li[data-cat='dress'] { --h: 150px; }
+.tray li[data-cat='outerwear'] { --h: 132px; }
+.tray li[data-cat='bottom'] { --h: 120px; }
+.tray li[data-cat='top'] { --h: 100px; }
+.tray li[data-cat='shoes'] { --h: 62px; }
+.tray li[data-cat='accessory'] { --h: 46px; }
+.tray button { all: unset; display: block; box-sizing: border-box; height: var(--h); width: auto; padding: 0; overflow: visible; cursor: grab; }
+.tray button:hover:not(:disabled) { border: 0; }
+.tray button img { position: static; display: block; height: 100%; width: auto; max-width: 150px; object-fit: contain; transition: transform .2s, filter .2s; filter: drop-shadow(0 3px 5px rgba(0,0,0,.55)); }
+.tray button:hover img { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 6px 9px rgba(0,0,0,.7)); }
+.tray button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* puertas de armario sobre el lienzo */
+.doors { position: absolute; inset: 0; z-index: 5; pointer-events: none; perspective: 1400px; transition: opacity .5s ease 1.9s; }
+.doors.open { opacity: 0; }
+.door {
+  position: absolute; top: 0; bottom: 0; width: 50%;
+  background: var(--wood-v), linear-gradient(90deg, #3a2314, #4a2d1a 50%, #382113);
+  background-blend-mode: multiply, normal; background-size: 400px 400px, cover;
+  box-shadow: inset 0 0 0 3px #26150c, inset 0 0 30px rgba(0,0,0,.55);
+  transition: transform 2.3s cubic-bezier(.65, 0, .25, 1);
+  backface-visibility: hidden; will-change: transform;
+}
+.door::before, .door::after { content: ''; position: absolute; left: 10%; right: 10%; border: 3px solid #26150c; box-shadow: inset 0 0 0 2px rgba(255,235,200,.07), 0 0 0 2px rgba(255,235,200,.05), inset 0 0 18px rgba(0,0,0,.45); }
+.door::before { top: 7%; bottom: 52%; }
+.door::after { top: 52%; bottom: 7%; }
+.door i { position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; z-index: 1; background: radial-gradient(circle at 35% 30%, #8a8378, #2b2824 70%); box-shadow: 0 2px 5px #000; }
+.door-l { left: 0; transform-origin: left center; }
+.door-r { right: 0; transform-origin: right center; }
+.door-l i { right: 9%; }
+.door-r i { left: 9%; }
+.doors.open .door-l { transform: rotateY(-104deg); }
+.doors.open .door-r { transform: rotateY(104deg); }
+
+/* cajon de madera visto desde arriba */
+:root { --wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.1'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23w)'/%3E%3C/svg%3E"); }
+:root { --wood-v: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5 .008' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.1'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23w)'/%3E%3C/svg%3E"); }
+.drawer-wrap { margin-bottom: 1.2rem; }
+.drawer-wrap h2 { margin-bottom: .6rem; }
+.drawer {
+  position: relative; padding: 14px 14px 40px; border-radius: 5px;
+  background: var(--wood), linear-gradient(180deg, #5a3920, #442815 60%, #3a2312);
+  background-blend-mode: multiply, normal; background-size: 400px 400px, cover;
+  box-shadow: 0 14px 30px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,225,180,.18), inset 0 0 0 1px #1d0f07;
+}
+.drawer::after { /* tirador del frente del cajon */
+  content: ''; position: absolute; left: 50%; bottom: 13px; width: 84px; height: 11px; margin-left: -42px; border-radius: 6px;
+  background: linear-gradient(180deg, #8a8378, #35312c 55%, #1c1a17); box-shadow: 0 3px 6px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.drawer-in {
+  border-radius: 2px; padding: .4rem .3rem;
+  background: var(--wood), linear-gradient(180deg, #1c110a, #2a1a0f);
+  background-blend-mode: multiply, normal; background-size: 400px 400px, cover;
+  box-shadow: inset 0 8px 14px rgba(0,0,0,.8), inset 0 -3px 8px rgba(0,0,0,.5), inset 8px 0 12px rgba(0,0,0,.45), inset -8px 0 12px rgba(0,0,0,.45), 0 1px 0 rgba(255,225,180,.14);
+}
+.drawer .tray { max-height: 400px; padding: .5rem .4rem; }
+
+/* fondo desplegable */
+.bg-panel > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.bg-panel > summary::-webkit-details-marker { display: none; }
+.bg-panel > summary h2 { margin: 0; }
+.bg-panel > summary::after { content: '+'; font-family: var(--caps); font-size: 1.3rem; color: var(--ink-dim); }
+.bg-panel[open] > summary::after { content: '\2212'; }
+.bg-panel[open] > summary { margin-bottom: .8rem; }
