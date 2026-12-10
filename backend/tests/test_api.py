@@ -63,3 +63,36 @@ def test_ai_tag_updates_garment(client):
     with patch("app.routers.ai._ask", return_value={"category": "top", "color": "red", "style": "casual tee"}):
         r = client.post(f"/api/ai/garments/{gid}/tag", headers=a)
     assert r.json()["color"] == "red"
+
+
+def test_llm_gemini_request_shape_and_parsing(monkeypatch):
+    from app import llm
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", "k")
+    monkeypatch.setattr(settings, "ai_provider", "gemini")
+    seen = {}
+
+    class R:
+        def raise_for_status(self): pass
+        def json(self): return {"candidates": [{"content": {"parts": [{"text": '{"a": 1}'}]}}]}
+
+    def fake_post(url, json, headers, timeout):
+        seen.update(url=url, body=json, key=headers["x-goog-api-key"])
+        return R()
+
+    monkeypatch.setattr(llm.httpx, "post", fake_post)
+    assert llm.complete("sys", "hi", "QUJD") == '{"a": 1}'
+    assert seen["key"] == "k" and seen["url"].endswith(":generateContent")
+    assert seen["body"]["contents"][0]["parts"][0]["inlineData"]["data"] == "QUJD"
+
+
+def test_llm_not_configured_is_503(client, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    monkeypatch.setattr(settings, "anthropic_api_key", "")
+    a = make_user(client)
+    for _ in range(2):
+        upload(client, a, category="top")
+    assert client.post("/api/ai/suggest", headers=a, json={"occasion": "dinner"}).status_code == 503

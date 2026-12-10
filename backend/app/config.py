@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     secret_key: str = "dev-only-secret-change-me-in-production-0123456789"
     token_minutes: int = 60 * 24
     upload_dir: str = "uploads"
+    ai_provider: str = "auto"  # auto | gemini | claude
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"  # comprobar el modelo vigente en AI Studio
     anthropic_api_key: str = ""
     ai_model: str = "claude-sonnet-5-5"
     cors_origins: str = "http://localhost:5173"
