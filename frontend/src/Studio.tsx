@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { Image as KImage, Layer, Stage, Transformer } from 'react-konva'
 import type Konva from 'konva'
 import * as api from './api'
 import type { Garment, Outfit } from './api'
 import { PRESETS, drawBackground } from './backgrounds'
 
+const TOOLS_H = 6 * 28 + 5 * 4 // alto de la barrita por prenda
 const S = 720 // el collage se dibuja siempre en 720x720; se escala a la pantalla
 const BASE = 330 // lado mayor de una prenda recien puesta
 
@@ -22,20 +23,22 @@ function useImg(src: string) {
   return img
 }
 
-function Piece({ item, garment, selected, onSelect, onChange }: { item: Item; garment: Garment; selected: boolean; onSelect: () => void; onChange: (p: Partial<Item>) => void }) {
+function Piece({ item, garment, selected, onSelect, onChange, onLive }: { item: Item; garment: Garment; selected: boolean; onSelect: () => void; onChange: (p: Partial<Item>) => void; onLive: () => void }) {
   const img = useImg(api.uploadUrl(garment.image))
   const ref = useRef<Konva.Image>(null)
   const tr = useRef<Konva.Transformer>(null)
   useEffect(() => { if (selected && tr.current && ref.current) { tr.current.nodes([ref.current]); tr.current.getLayer()?.batchDraw() } }, [selected, img])
+  useEffect(() => { if (img) onLive() }, [img, onLive])
   if (!img) return null
   const base = BASE / Math.max(img.width, img.height)
   const s = base * item.scale
   return (
     <>
       <KImage
-        ref={ref} image={img} x={item.x} y={item.y} width={img.width} height={img.height} offsetX={img.width / 2} offsetY={img.height / 2}
+        ref={ref} id={`p${item.uid}`} image={img} x={item.x} y={item.y} width={img.width} height={img.height} offsetX={img.width / 2} offsetY={img.height / 2}
         scaleX={item.flip_x ? -s : s} scaleY={s} rotation={item.rotation} draggable
         onMouseDown={onSelect} onTouchStart={onSelect} onClick={onSelect}
+        onDragMove={onLive} onTransform={onLive}
         onDragEnd={(e) => onChange({ x: e.target.x(), y: e.target.y() })}
         onTransformEnd={() => {
           const n = ref.current!
@@ -70,6 +73,21 @@ const startScale = (g: Garment) => START[g.category] ?? 0.9
 // Colocacion automatica de lo que sugiere el oraculo
 const SLOTS: Record<string, [number, number][]> = {
   outerwear: [[360, 230]], top: [[360, 235]], dress: [[360, 330]], bottom: [[360, 470]], shoes: [[360, 635]], accessory: [[610, 190], [610, 340], [110, 190], [110, 340]],
+}
+
+const Svg = ({ d, children }: { d?: string; children?: ReactNode }) => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d ? <path d={d} /> : children}</svg>
+)
+const ICONS = {
+  save: <Svg d="M5 3h11l3 3v15H5z M8 3v6h8V3 M8 21v-7h8v7" />,
+  oracle: <Svg><circle cx="12" cy="10" r="7" /><path d="M7.5 20.5l1.5-3.4h6l1.5 3.4z M8.6 8.2a4 4 0 0 1 3-2.4" /></Svg>,
+  background: <Svg><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M3 18l5-5 4 4 3-3 6 6" /></Svg>,
+  front: <Svg d="M7 11l5-5 5 5 M7 18l5-5 5 5" />,
+  forward: <Svg d="M7 14l5-5 5 5" />,
+  back: <Svg d="M7 10l5 5 5-5" />,
+  toback: <Svg d="M7 6l5 5 5-5 M7 13l5 5 5-5" />,
+  flip: <Svg d="M4 12h16 M8 8l-4 4 4 4 M16 8l4 4-4 4" />,
+  remove: <Svg d="M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13" />,
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -107,6 +125,10 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [why, setWhy] = useState('')
   const [modal, setModal] = useState<null | 'bg' | 'oracle' | 'save'>(null)
   const closeModal = useCallback(() => setModal(null), [])
+  const [tick, setTick] = useState(0)
+  const [toolsPos, setToolsPos] = useState<{ left: number; top: number } | null>(null)
+  const raf = useRef(0)
+  const live = useCallback(() => { if (!raf.current) raf.current = requestAnimationFrame(() => { raf.current = 0; setTick((t) => t + 1) }) }, [])
   const stage = useRef<Konva.Stage>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState(S)
@@ -192,25 +214,43 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   }
 
   const selected = items.find((i) => i.uid === sel)
-
+  // barrita de la prenda seleccionada: al lado de su caja, como los tiradores de transformar
+  useLayoutEffect(() => {
+    const rect = sel !== null ? stage.current?.findOne(`#p${sel}`)?.getClientRect() : undefined
+    if (!rect) { setToolsPos(null); return }
+    setToolsPos({
+      left: rect.x + rect.width + 26 + 28 > size ? Math.max(4, rect.x - 26 - 28) : rect.x + rect.width + 26,
+      top: Math.min(Math.max(4, rect.y + rect.height / 2 - TOOLS_H / 2), Math.max(4, size - TOOLS_H - 4)),
+    })
+  }, [sel, items, size, tick])
   return (
     <section className="studio">
       <div className="stage-col">
-        <div className="mini-bar" role="toolbar" aria-label="Studio tools">
-          <button className="mini" onClick={() => setModal('bg')}>background</button>
-          <button className="mini" onClick={() => setModal('oracle')}>the oracle</button>
-          <button className="mini" onClick={() => setModal('save')}>{editing ? 'edit look' : 'save look'}</button>
-        </div>
         <div className="wardrobe">
           <div className="stage-slot">
             <div ref={wrap} className="stage-wrap" style={{ height: size }} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
               <Stage ref={stage} width={size} height={size} scaleX={size / S} scaleY={size / S} onMouseDown={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }} onTouchStart={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }}>
                 <Layer>
                   <KImage name="bg" image={canvas} width={S} height={S} />
-                  {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} /> : null })}
+                  {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} onLive={live} /> : null })}
                 </Layer>
               </Stage>
               {items.length === 0 && <p className="empty-hint caps">drag pieces here, or tap them in the drawer</p>}
+              <div className="canvas-tools" role="toolbar" aria-label="Studio tools">
+                <button className="icon-btn" title="Background" aria-label="Background" onClick={() => setModal('bg')}>{ICONS.background}</button>
+                <button className="icon-btn" title="The oracle" aria-label="The oracle" onClick={() => setModal('oracle')}>{ICONS.oracle}</button>
+                <button className="icon-btn" title={editing ? 'Edit look' : 'Save look'} aria-label={editing ? 'Edit look' : 'Save look'} onClick={() => setModal('save')}>{ICONS.save}</button>
+              </div>
+              {selected && toolsPos && (
+                <div className="piece-tools" style={toolsPos} role="toolbar" aria-label="Selected piece">
+                  <button className="icon-btn sm" title="To front" aria-label="To front" onClick={() => move('front')}>{ICONS.front}</button>
+                  <button className="icon-btn sm" title="Forward" aria-label="Forward" onClick={() => move('up')}>{ICONS.forward}</button>
+                  <button className="icon-btn sm" title="Back" aria-label="Back" onClick={() => move('down')}>{ICONS.back}</button>
+                  <button className="icon-btn sm" title="To back" aria-label="To back" onClick={() => move('back')}>{ICONS.toback}</button>
+                  <button className="icon-btn sm" title="Flip" aria-label="Flip" onClick={() => patch(selected.uid, { flip_x: !selected.flip_x })}>{ICONS.flip}</button>
+                  <button className="icon-btn sm" title="Remove" aria-label="Remove" onClick={remove}>{ICONS.remove}</button>
+                </div>
+              )}
             </div>
             <Doors />
           </div>
@@ -236,15 +276,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             </div>
           </div>
         </div>
-        <div className="toolbar" role="toolbar" aria-label="Selected piece">
-          <button disabled={!selected} onClick={() => move('front')}>to front</button>
-          <button disabled={!selected} onClick={() => move('up')}>forward</button>
-          <button disabled={!selected} onClick={() => move('down')}>back</button>
-          <button disabled={!selected} onClick={() => move('back')}>to back</button>
-          <button disabled={!selected} onClick={() => selected && patch(selected.uid, { flip_x: !selected.flip_x })}>flip</button>
-          <button disabled={!selected} onClick={remove}>remove</button>
-        </div>
-        <p className="small">Drag to move · corners to resize · round handle to rotate · Delete removes the selected piece.</p>
+        <p className="small">Click a piece to move, resize, rotate or reorder it · Delete removes it.</p>
         {why && <p className="why">“{why}”</p>}
       </aside>
 

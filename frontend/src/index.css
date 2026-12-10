@@ -137,13 +137,13 @@ main { padding-top: .6rem; }
 .tray button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 /* estudio sin scroll: el armario se ajusta al alto de la ventana */
-.studio { grid-template-columns: minmax(0, min(720px, calc((100vh - 200px) * 1.0276))) minmax(0, 1fr); }
+.studio { grid-template-columns: minmax(0, min(720px, calc((100vh - 170px) * 1.0139))) minmax(0, 1fr); }
 .mini-bar { display: flex; gap: .5rem; margin-bottom: .6rem; }
 .mini { padding: .15rem .8rem; font-size: .9rem; }
 
 /* armario pintado (Kleiderschrank Oberjettingen, dominio publico): el borde queda fijo y solo se abren las puertas */
-.wardrobe { position: relative; width: 100%; aspect-ratio: 1115 / 1085; filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
-.stage-slot { position: absolute; left: 4.93%; top: 3.69%; width: 90.13%; height: 92.63%; background: #0b0908; }
+.wardrobe { position: relative; width: 100%; aspect-ratio: 1455 / 1435; filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
+.stage-slot { position: absolute; left: 4.81%; top: 4.18%; width: 90.38%; height: 91.64%; background: #0b0908; }
 .wardrobe .stage-wrap { max-width: none; width: 100%; border: 0; box-shadow: none; }
 .wardrobe-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; user-select: none; }
 .doors { position: absolute; inset: 0; z-index: 3; pointer-events: none; perspective: 1400px; transition: opacity .5s ease 1.9s; }
@@ -183,3 +183,10 @@ main { padding-top: .6rem; }
 .modal .swatch { width: 52px; height: 52px; }
 
 @media (max-width: 960px) { .studio { grid-template-columns: minmax(0, 1fr); } }
+
+/* iconos dentro del lienzo y barrita por prenda */
+.canvas-tools { position: absolute; top: 8px; left: 8px; z-index: 1; display: flex; gap: 6px; }
+.piece-tools { position: absolute; z-index: 1; display: grid; gap: 4px; }
+.icon-btn { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; background: rgba(14,13,11,.75); border: 1px solid var(--line); color: var(--ink); letter-spacing: 0; }
+.icon-btn.sm { width: 28px; height: 28px; }
+.icon-btn.sm svg { width: 16px; height: 16px; }
