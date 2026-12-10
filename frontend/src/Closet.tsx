@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import * as api from './api'
 import type { Garment } from './api'
 import { useAction } from './hooks'
@@ -7,6 +7,15 @@ export default function Closet({ garments, reload }: { garments: Garment[]; relo
   const { error, busy, run } = useAction()
   const [progress, setProgress] = useState('')
   const [filter, setFilter] = useState('')
+  const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', away); document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc) }
+  }, [open])
   const cats = [...new Set(garments.map((g) => g.category).filter(Boolean))]
   const shown = filter ? garments.filter((g) => g.category === filter) : garments
 
@@ -37,9 +46,19 @@ export default function Closet({ garments, reload }: { garments: Garment[]; relo
       </form>
       {error && <p className="error" role="alert">{error}</p>}
       {cats.length > 1 && (
-        <div className="chips" role="group" aria-label="Filter by category">
-          <button className={!filter ? 'on' : ''} onClick={() => setFilter('')}>all</button>
-          {cats.map((c) => <button key={c} className={filter === c ? 'on' : ''} onClick={() => setFilter(c)}>{c}</button>)}
+        <div className="filter" ref={menuRef}>
+          <button type="button" className="filter-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {filter || 'all'} <span aria-hidden="true">&#9662;</span>
+          </button>
+          {open && (
+            <ul className="filter-menu" role="listbox" aria-label="Filter by category">
+              {['', ...cats].map((c) => (
+                <li key={c || 'all'} role="option" aria-selected={filter === c}>
+                  <button type="button" className={filter === c ? 'on' : ''} onClick={() => { setFilter(c); setOpen(false) }}>{c || 'all'}</button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       {garments.length === 0 && <p className="small">Your closet is empty. Photograph a piece on any background: the oracle will cut it out.</p>}
