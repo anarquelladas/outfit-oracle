@@ -60,7 +60,7 @@ function Doors() {
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [phase])
   if (phase === 'done') return null
-  return <div className={`doors ${phase}`} aria-hidden="true"><div className="door door-l"><i /></div><div className="door door-r"><i /></div></div>
+  return <div className={`doors ${phase}`} aria-hidden="true"><div className="door door-l" /><div className="door door-r" /></div>
 }
 
 // Tamano inicial segun la categoria: un anillo no debe entrar tan grande como un vestido
