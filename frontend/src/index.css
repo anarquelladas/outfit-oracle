@@ -365,3 +365,4 @@ form.panel.row { grid-template-columns: 1.1fr 1fr 1fr auto; column-gap: 1.2rem; 
 form.panel.row > button.plain { grid-column: 4; grid-row: 1; margin: 0; width: auto; height: 2.2rem; padding: 0 1.4rem; justify-self: stretch; align-self: end; }
 @media (max-width: 900px) { form.panel.row { grid-template-columns: 1fr; row-gap: .6rem; padding: 2rem 2.2rem; } form.panel.row > button.plain { grid-column: 1; grid-row: auto; } }
 form.panel.row { padding-top: 2.1rem; padding-bottom: 3.1rem; }
+form.panel.row { padding-top: 2rem; padding-bottom: 4.4rem; }
