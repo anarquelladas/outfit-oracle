@@ -10,6 +10,7 @@ export default function Planner({ outfits, events, reload }: { outfits: Outfit[]
   const { error, run } = useAction()
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
   const [adding, setAdding] = useState<string | null>(null)
+  const [picking, setPicking] = useState<string | null>(null)
   const byOutfit = useMemo(() => new Map(outfits.map((o) => [o.id, o])), [outfits])
   const byDay = useMemo(() => { const m = new Map<string, EventItem[]>(); for (const e of events) m.set(e.day, [...(m.get(e.day) ?? []), e]); return m }, [events])
 
@@ -43,7 +44,10 @@ export default function Planner({ outfits, events, reload }: { outfits: Outfit[]
               const k = iso(d)
               return (
                 <div key={i} className={`day ${k === today ? 'today' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, k)}>
-                  <button className="num" onClick={() => setAdding(k)} aria-label={`Add an event on ${k}`}>{d.getDate()}</button>
+                  <div className="day-head">
+                    <span className="num">{d.getDate()}</span>
+                    <button className="add" onClick={() => setPicking(k)} aria-label={`Add a look on ${k}`} title="Add a look">+</button>
+                  </div>
                   {(byDay.get(k) ?? []).map((ev) => {
                     const o = ev.outfit_id ? byOutfit.get(ev.outfit_id) : undefined
                     return (
@@ -69,6 +73,23 @@ export default function Planner({ outfits, events, reload }: { outfits: Outfit[]
           </ul>
         </aside>
       </div>
+      {picking && (
+        <div className="panel pop picker" role="dialog" aria-label={`Choose a look for ${picking}`}>
+          <div className="row between"><h2>{picking}</h2><button type="button" className="link" onClick={() => setPicking(null)}>Close</button></div>
+          {outfits.length === 0 && <p className="small">No looks yet. Compose one in the Studio.</p>}
+          <ul className="picker-list">
+            {outfits.map((o) => (
+              <li key={o.id}>
+                <button onClick={() => run(async () => { await api.createEvent(o.name || 'Outfit', picking, o.id); setPicking(null); reload() })}>
+                  {o.preview ? <img src={api.uploadUrl(o.preview)} alt="" draggable={false} /> : <span className="ph" />}
+                  <span>{o.name || `Look ${o.id}`}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="link" onClick={() => { setAdding(picking); setPicking(null) }}>Or add a plain event</button>
+        </div>
+      )}
       {adding && (
         <form className="panel pop" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); const o = String(f.get('outfit')); run(async () => { await api.createEvent(String(f.get('title')), adding, o ? Number(o) : null); setAdding(null); reload() }) }}>
           <h2>{adding}</h2>

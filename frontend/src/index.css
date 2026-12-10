@@ -142,8 +142,6 @@ header.compact h1 { font-size: 2.7rem; }
 main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .studio { --hdr: 104px; --avail: calc(100vh - var(--hdr) - 16px); --T: min(720px, calc((100vh - var(--hdr) - 70px) * .7187)); --dw: min(calc((100vh - var(--hdr) - 56px) * .823), 640px, 38vw); display: block; }
 .stage-col { width: 100%; display: grid; justify-items: center; transition: transform .45s cubic-bezier(.65, 0, .25, 1); }
-.studio.drawer-open:not(.big) .stage-col { transform: translateX(calc((var(--dw) + 36px) / 2)); }
-.studio.drawer-open.zoomed:not(.big) .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - var(--dw) - 80px)); }
 .mini-bar, .mini { display: none; }
 .drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.6052); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
 .drawer-panel.open { transform: none; pointer-events: auto; }
@@ -470,3 +468,23 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 }
 @media (max-width: 960px) { .drawer-glow { left: 50%; top: auto; bottom: 18px; margin: 0 0 0 -25px; } }
 @media (max-width: 960px) { .credits { padding-bottom: 5.5rem; } }
+/* cajon: cae desde arriba por encima del armario y el lienzo, sin empujarlos; las prendas se anaden con un clic */
+.drawer-panel { top: var(--hdr-h, 104px); bottom: auto; left: 50%; right: auto; margin: 0; --dw: min(760px, 94vw, calc((100vh - var(--hdr-h, 104px) - 24px) * 1.21)); width: var(--dw); max-height: none; transform: translate(-50%, calc(-100% - var(--hdr-h, 104px))); transition: transform .7s cubic-bezier(.65, 0, .25, 1); z-index: 45; }
+.drawer-panel.open { transform: translate(-50%, 0); }
+.drawer-wrap { width: 100%; margin: 0 auto; }
+.drawer { aspect-ratio: 1200 / 991; }
+.drawer > img { position: static; width: 100%; height: auto; transform: none; }
+.drawer-floor { left: 10.12%; top: 11.66%; width: 79.59%; height: 70.45%; }
+.drawer-push { right: 50%; top: auto; bottom: 5%; margin: 0 -27px 0 0; }
+.drawer .tray button { cursor: pointer; }
+@media (max-width: 960px) { .drawer-panel { transform: translate(-50%, calc(-100% - var(--hdr-h, 104px))); } .drawer-panel.open { transform: translate(-50%, 0); } .studio.drawer-open:not(.big) .stage-col { transform: none; } }
+/* planner: cada dia lleva un + que abre la lista de looks */
+.day-head { display: flex; justify-content: space-between; align-items: center; }
+.day .add { all: unset; box-sizing: border-box; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; cursor: pointer; color: var(--ink); font-size: 1.15rem; line-height: 1; background: rgba(214, 202, 174, .22); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .35); transition: background .2s; }
+.day .add:hover, .day .add:focus-visible { background: rgba(214, 202, 174, .45); outline: none; }
+.picker { z-index: 50; top: 18%; width: min(420px, 92vw); max-height: 70vh; overflow: auto; }
+.picker-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.picker-list button { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: .8rem; padding: .4rem .6rem; cursor: pointer; background: rgba(214, 202, 174, .12); box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .2); }
+.picker-list button:hover, .picker-list button:focus-visible { background: rgba(214, 202, 174, .3); outline: none; }
+.picker-list img, .picker-list .ph { width: 56px; height: 56px; object-fit: contain; flex: none; background: rgba(0, 0, 0, .25); }
+.picker-list span:not(.ph) { font-family: 'Cormorant SC', serif; letter-spacing: .08em; }
