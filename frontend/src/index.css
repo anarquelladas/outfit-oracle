@@ -604,3 +604,12 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 .studio.a-con0 .wardrobe-frame { opacity: 0; transition: none; }
 .studio.a-con1 .wardrobe-frame { opacity: 1; transition: opacity 1.8s cubic-bezier(0, .4, .5, 1); }
 @media (max-width: 960px) { .studio.a-con1 .wardrobe { width: min(var(--basew), 100%); } }
+/* el tirador mismo brilla (la silueta del mango, no un recuadro) y es el boton de cerrar */
+.drawer-push, .drawer-push:hover { background: url('/handle-right.webp') center / 100% 100% no-repeat; border-radius: 0; box-shadow: none; filter: drop-shadow(0 0 3px rgba(233, 223, 200, .8)) drop-shadow(0 0 9px rgba(233, 223, 200, .55)); animation: handle-shine 1.8s ease-in-out infinite; overflow: visible; }
+.drawer-push::before { content: none; }
+.drawer-push::after { content: ''; position: absolute; inset: -10px; }
+.drawer-push img { display: none; }
+@keyframes handle-shine { 50% { filter: brightness(1.45) drop-shadow(0 0 5px rgba(233, 223, 200, 1)) drop-shadow(0 0 16px rgba(233, 223, 200, .85)); } }
+@media (min-width: 701px) { .drawer-push, .drawer-push:hover { left: 93.8%; right: auto; top: 35.8%; bottom: auto; width: 6.2%; height: 28.3%; margin: 0; transform: none; } }
+@media (max-width: 700px) { .drawer-push, .drawer-push:hover { background-image: url('/handle-top.webp'); left: 35.8%; right: auto; top: 0; bottom: auto; width: 28.3%; height: 6.2%; margin: 0; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .drawer-push, .drawer-push:hover { animation: none; } }
