@@ -488,3 +488,10 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 .picker-list button:hover, .picker-list button:focus-visible { background: rgba(214, 202, 174, .3); outline: none; }
 .picker-list img, .picker-list .ph { width: 56px; height: 56px; object-fit: contain; flex: none; background: rgba(0, 0, 0, .25); }
 .picker-list span:not(.ph) { font-family: 'Cormorant SC', serif; letter-spacing: .08em; }
+/* armario: en pantallas estrechas dos prendas por fila para que el cajon no se estire */
+.drawer-frame .grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+@media (max-width: 700px) {
+  .drawer-frame .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .drawer-frame .card { padding: .6rem .3rem .5rem; }
+  .drawer-frame .card p { font-size: .78rem; letter-spacing: .04em; overflow-wrap: anywhere; }
+}
