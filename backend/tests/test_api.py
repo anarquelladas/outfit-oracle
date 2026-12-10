@@ -1,0 +1,65 @@
+from unittest.mock import patch
+
+from .conftest import make_user, png
+
+
+def upload(client, h, **form):
+    return client.post("/api/garments", headers=h, files={"file": ("a.png", png(), "image/png")}, data=form)
+
+
+def test_register_login_and_duplicates(client):
+    h = make_user(client)
+    assert client.get("/api/auth/me", headers=h).json()["username"] == "ann"
+    dup = client.post("/api/auth/register", json={"username": "ann", "email": "o@x.io", "password": "secret-pass"})
+    assert dup.status_code == 409
+    assert client.post("/api/auth/login", data={"username": "ann", "password": "nope"}).status_code == 401
+
+
+def test_weak_password_and_no_token(client):
+    r = client.post("/api/auth/register", json={"username": "bob", "email": "b@x.io", "password": "short"})
+    assert r.status_code == 422
+    assert client.get("/api/garments").status_code == 401
+
+
+def test_garment_upload_filter_and_isolation(client):
+    a, b = make_user(client, "ann"), make_user(client, "bob")
+    g = upload(client, a, category="top", brand="Zara").json()
+    assert g["image"].endswith(".webp")
+    assert len(client.get("/api/garments?category=top", headers=a).json()) == 1
+    assert client.get("/api/garments", headers=b).json() == []
+    assert client.delete(f"/api/garments/{g['id']}", headers=b).status_code == 404
+    assert client.delete(f"/api/garments/{g['id']}", headers=a).status_code == 204
+
+
+def test_rejects_non_image(client):
+    h = make_user(client)
+    r = client.post("/api/garments", headers=h, files={"file": ("a.png", b"not an image", "image/png")})
+    assert r.status_code == 400
+
+
+def test_outfit_and_event_flow(client):
+    a, b = make_user(client, "ann"), make_user(client, "bob")
+    g1, g2 = (upload(client, a, category=c).json()["id"] for c in ("top", "shoes"))
+    o = client.post("/api/outfits", headers=a, json={"name": "Night", "garment_ids": [g1, g2]})
+    assert o.status_code == 201 and len(o.json()["garments"]) == 2
+    foreign = client.post("/api/outfits", headers=b, json={"garment_ids": [g1]})
+    assert foreign.status_code == 422
+    ev = client.post("/api/events", headers=a, json={"title": "Dinner", "day": "2026-12-24", "outfit_id": o.json()["id"]})
+    assert ev.status_code == 201
+    assert client.post("/api/events", headers=b, json={"title": "x", "day": "2026-12-24", "outfit_id": o.json()["id"]}).status_code == 404
+
+
+def test_ai_suggest_filters_invented_ids(client):
+    a = make_user(client)
+    ids = [upload(client, a, category="top").json()["id"] for _ in range(2)]
+    with patch("app.routers.ai._ask", return_value={"garment_ids": [ids[0], 9999], "reasoning": "ok"}):
+        r = client.post("/api/ai/suggest", headers=a, json={"occasion": "dinner"})
+    assert r.json()["garment_ids"] == [ids[0]]
+
+
+def test_ai_tag_updates_garment(client):
+    a = make_user(client)
+    gid = upload(client, a).json()["id"]
+    with patch("app.routers.ai._ask", return_value={"category": "top", "color": "red", "style": "casual tee"}):
+        r = client.post(f"/api/ai/garments/{gid}/tag", headers=a)
+    assert r.json()["color"] == "red"

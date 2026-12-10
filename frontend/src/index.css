@@ -1,0 +1,42 @@
+@font-face { font-family: 'Billa Mount'; src: url('/fonts/billa-mount.ttf') format('truetype'); font-display: swap; }
+:root {
+  --bg: #0e0d0b; --bg-2: #171511; --ink: #e9dfc8; --ink-dim: #a69c86;
+  --line: rgba(233, 223, 200, .22); --blood: #6e1420;
+  --logo: 'Billa Mount', 'Ballet', cursive;
+  --serif: 'Cormorant Garamond', Georgia, serif; --caps: 'Cormorant SC', 'Cormorant Garamond', serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--serif); font-size: 1.2rem; line-height: 1.5; }
+.sky { position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(236,222,190,.07), transparent 70%), linear-gradient(var(--bg-2), var(--bg)); }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.4rem clamp(1.25rem, 4vw, 3.5rem); }
+h1 { font: 400 clamp(2rem, 5vw, 2.8rem)/1 var(--logo); margin: 0; }
+h2 { font-weight: 400; margin: 0 0 .6rem; }
+main { max-width: 1100px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 2rem) 4rem; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: 1px solid var(--line); padding: .4rem 1.1rem; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { opacity: .5; cursor: default; }
+.plaque { border: 0; border-bottom: 1px solid transparent; font-family: var(--caps); letter-spacing: .16em; text-transform: lowercase; margin-left: .8rem; }
+.plaque[aria-current='page'] { border-bottom-color: var(--ink); }
+.link { border: 0; padding: 0; color: var(--ink-dim); text-decoration: underline; font-size: .95rem; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.panel { border: 1px solid var(--line); padding: 1.2rem 1.4rem; margin-bottom: 1.4rem; background: rgba(0,0,0,.25); }
+.auth { max-width: 380px; margin: 3rem auto; display: grid; gap: .9rem; }
+.row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+label { display: grid; gap: .25rem; font-family: var(--caps); letter-spacing: .1em; font-size: .95rem; }
+input, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: .4rem .6rem; min-width: 12rem; }
+.grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.2rem; }
+.small-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); margin-bottom: 1rem; }
+.card { border: 1px solid var(--line); padding: .8rem; text-align: center; }
+.card p { margin: .3rem 0; }
+.card img, .pick img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.pick { width: 100%; padding: .3rem; }
+.pick.on { border-color: var(--blood); box-shadow: inset 0 0 0 2px var(--blood); }
+.stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3rem; }
+.caps { font-family: var(--caps); letter-spacing: .16em; text-transform: lowercase; }
+.small { font-size: .9rem; color: var(--ink-dim); }
+.error { color: #d98b94; }
+.why { font-style: italic; color: var(--ink-dim); }
+.events { list-style: none; padding: 0; display: grid; gap: .6rem; }
+.events li { border-bottom: 1px solid var(--line); padding-bottom: .5rem; display: flex; gap: .8rem; align-items: baseline; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
