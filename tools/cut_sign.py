@@ -11,7 +11,7 @@ keep = ndi.binary_fill_holes(keep)
 a = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.0) * alpha.clip(0.0, 1.0).max()
 spill = np.clip(g - np.maximum(r, b), 0, None); img[..., 1] -= spill
 lab = cv2.cvtColor(np.clip(img, 0, 255).astype(np.uint8), cv2.COLOR_RGB2LAB).astype(np.float32)
-lab += np.array([44.0, 129.8, 132.5]) - lab[keep].mean(0)
+lab += np.array([52.0, 128.8, 135.4]) - lab[keep].mean(0)
 rgb = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
 ys, xs = np.where(keep); ya, yb, xa, xb = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
 out = np.dstack([rgb, (a * 255).astype(np.uint8)])[ya:yb, xa:xb]
