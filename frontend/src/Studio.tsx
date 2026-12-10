@@ -134,7 +134,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   useEffect(() => {
     if (skipIntro) return
     const a = setTimeout(() => setZoomed(true), 900)
-    const b = setTimeout(() => setIntroDone(true), 3400)
+    const b = setTimeout(() => setIntroDone(true), 3700)
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [skipIntro])
   // durante el zoom, el scroll sigue al lienzo para que quede en el centro de la ventana
@@ -253,7 +253,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
     })
   }, [sel, items, size, tick])
   return (
-    <section className={`studio${big ? ' big' : ''}${showDrawer ? ' drawer-open' : ''}${zoomed ? ' zoomed' : ''}`}>
+    <section className={`studio${big ? ' big' : ''}${showDrawer ? ' drawer-open' : ''}${zoomed ? ' zoomed' : ''}${introDone ? ' settled' : ''}`}>
       <div className="stage-col">
         <div className="wardrobe">
           <div className="stage-slot">

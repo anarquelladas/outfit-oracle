@@ -4,6 +4,7 @@ import type { EventItem, Garment, Outfit } from './api'
 import Closet from './Closet'
 import Looks from './Looks'
 import Margins from './Margins'
+import Trinkets from './Trinkets'
 import Planner from './Planner'
 import Studio from './Studio'
 import { useAction } from './hooks'
@@ -80,6 +81,7 @@ export default function App() {
       <div className="sky" aria-hidden="true" />
       <Waking />
       <Margins view={auth ? tab : 'login'} />
+      <Trinkets behind={auth && tab === 'studio'} />
       <header className={tab === 'studio' && auth ? 'compact' : ''}>
         <h1>Outfit Oracle</h1>
         {auth && (
