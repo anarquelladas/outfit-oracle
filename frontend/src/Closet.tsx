@@ -34,7 +34,7 @@ export default function Closet({ garments, reload }: { garments: Garment[]; relo
         <label>Category<input name="category" placeholder="the oracle will guess" /></label>
         <label>Brand<input name="brand" /></label>
         <label className="check"><input name="cutout" type="checkbox" defaultChecked /> Remove background</label>
-        <button disabled={busy}>{busy ? progress || 'Working…' : 'Add to closet'}</button>
+        <button className="plain" disabled={busy}>{busy ? progress || 'Working…' : 'Add to closet'}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
       {cats.length > 1 && (

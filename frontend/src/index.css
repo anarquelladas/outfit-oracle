@@ -283,3 +283,7 @@ form.panel > button:not(.link) { background-image: url('/gothic/plank-4.webp'); 
 header { background: none; backdrop-filter: none; position: relative; overflow: visible; text-shadow: 0 0 6px #000, 0 0 14px #000, 0 1px 2px #000; }
 header::before { content: ''; position: absolute; inset: 0 0 -6px; z-index: -1; background: url('/gothic/lace-strip.webp') center top / auto 100% repeat-x; opacity: .26; pointer-events: none; }
 .sky { z-index: -2; }
+/* panel de anadir prendas = tablon roto; su boton es un boton normal */
+form.panel.row { border: 0; background: url('/gothic/plank-3.webp') center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .6)); padding: 2.2rem 3.4rem; margin-bottom: 1.6rem; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .7); }
+form.panel.row > button.plain { background: rgba(14, 13, 11, .55); border: 1px solid var(--line); color: var(--ink); filter: none; font-weight: 400; letter-spacing: .12em; min-height: 0; padding: .4rem 1.4rem; text-shadow: none; transform: none; }
+form.panel.row > button.plain:hover:not(:disabled) { border-color: var(--ink); filter: none; transform: none; }
