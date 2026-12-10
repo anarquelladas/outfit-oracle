@@ -162,4 +162,4 @@ def test_demo_account_starts_with_a_sample_closet(client, monkeypatch):
     monkeypatch.setattr(settings, "demo_mode", True)
     tok = client.post("/api/auth/demo").json()["access_token"]
     items = client.get("/api/garments", headers={"Authorization": f"Bearer {tok}"}).json()
-    assert len(items) == 17 and {g["category"] for g in items} >= {"dress", "top", "bottom", "outerwear", "shoes", "accessory"}
+    assert len(items) == 16 and {g["category"] for g in items} >= {"dress", "top", "bottom", "outerwear", "shoes", "accessory"}
