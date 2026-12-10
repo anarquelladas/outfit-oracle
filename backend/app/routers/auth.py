@@ -3,6 +3,9 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+import secrets
+
+from ..config import settings
 from ..db import get_db
 from ..deps import current_user
 from ..models import User
@@ -34,3 +37,15 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
 @router.get("/me", response_model=UserOut)
 def me(user: User = Depends(current_user)):
     return user
+
+
+@router.post("/demo", response_model=TokenOut)
+def demo(db: Session = Depends(get_db)):
+    """Cuenta temporal de un clic para visitantes (solo si DEMO_MODE=true)."""
+    if not settings.demo_mode:
+        raise HTTPException(404, "Demo mode is off")
+    name = f"guest-{secrets.token_hex(4)}"
+    user = User(username=name, email=f"{name}@demo.invalid", password_hash=hash_password(secrets.token_urlsafe(24)), is_demo=True)
+    db.add(user)
+    db.commit()
+    return TokenOut(access_token=create_token(user.id))

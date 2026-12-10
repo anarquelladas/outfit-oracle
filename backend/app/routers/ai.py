@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from .. import llm
 from ..config import settings
 from ..db import get_db
-from ..deps import current_user
+from ..deps import ai_quota
 from ..models import Garment, User
 from ..schemas import GarmentOut, SuggestIn, SuggestOut
 
@@ -28,7 +28,7 @@ def _ask(system: str, text: str, image_b64: str | None = None) -> dict:
 
 
 @router.post("/garments/{garment_id}/tag", response_model=GarmentOut)
-def tag_garment(garment_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def tag_garment(garment_id: int, user: User = Depends(ai_quota), db: Session = Depends(get_db)):
     g = db.get(Garment, garment_id)
     if not g or g.user_id != user.id:
         raise HTTPException(404, "Garment not found")
@@ -47,7 +47,7 @@ def tag_garment(garment_id: int, user: User = Depends(current_user), db: Session
 
 
 @router.post("/suggest", response_model=SuggestOut)
-def suggest(data: SuggestIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+def suggest(data: SuggestIn, user: User = Depends(ai_quota), db: Session = Depends(get_db)):
     items = db.scalars(select(Garment).where(Garment.user_id == user.id)).all()
     if len(items) < 2:
         raise HTTPException(422, "Add at least two garments first")

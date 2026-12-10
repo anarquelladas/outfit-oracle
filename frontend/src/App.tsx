@@ -17,6 +17,8 @@ function useAction() {
 function Auth({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const { error, busy, run } = useAction()
+  const [demo, setDemo] = useState(false)
+  useEffect(() => { void api.demoAvailable().then(setDemo) }, [])
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
@@ -35,6 +37,7 @@ function Auth({ onDone }: { onDone: () => void }) {
       <label>Password<input name="password" type="password" required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
       {error && <p className="error" role="alert">{error}</p>}
       <button disabled={busy}>{mode === 'login' ? 'Open the closet' : 'Create account'}</button>
+      {demo && <button type="button" disabled={busy} onClick={() => run(async () => { await api.demoLogin(); onDone() })}>Try the demo, no sign-up</button>}
       <button type="button" className="link" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
         {mode === 'login' ? 'No account yet? Join' : 'Have an account? Enter'}
       </button>
