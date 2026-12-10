@@ -6,3 +6,6 @@ __pycache__/
 *.db
 backend/uploads/*
 !backend/uploads/.gitkeep
+
+# cf CLI (id de cuenta)
+.cloudflare/
