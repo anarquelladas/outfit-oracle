@@ -47,6 +47,8 @@ Font: Billa Mount. Part of my portfolio.
 - **Frontend → Cloudflare Pages:** root `frontend`, build `npm run build`, output `dist`, `NODE_VERSION=22`, and the variable `VITE_API_URL` = the Render URL (no trailing slash).
 
 ## Credits
+
+Studio photos (CC0): the wardrobe doors that open over the canvas are a crop of *Wardrobe* by the Herter Brothers (1875-83), The Metropolitan Museum of Art Open Access, via Wikimedia Commons; the drawer wood is a crop of *16 wood samples* (CC0, Wikimedia Commons), darkened.
 Background removal model: U²-Net (Qin et al., Apache-2.0), small variant (`u2netp`) distributed by the rembg project.
 
 Sample garments in the demo closet (`backend/demo_garments/`, a gothic selection: mourning gowns, corsets, capes, boots, gloves and rings) are museum photographs from The Metropolitan Museum of Art Open Access collection and the J. Paul Getty Museum (both CC0), via Wikimedia Commons, with their backgrounds removed by the app itself. The exact files are listed in `backend/demo_garments/manifest.json`.
