@@ -140,13 +140,13 @@ main { padding-top: .6rem; }
 header.compact { padding-top: 1.7rem; padding-bottom: .7rem; }
 header.compact h1 { font-size: 2.7rem; }
 main.wide { max-width: 1400px; padding-bottom: 2rem; }
-.studio { --hdr: 104px; --avail: calc(100vh - var(--hdr) - 16px); --T: min(720px, calc(100vh - var(--hdr) - 70px)); --dw: min(calc((100vh - var(--hdr) - 16px) * .755), 680px); display: block; }
+.studio { --hdr: 104px; --avail: calc(100vh - var(--hdr) - 16px); --T: min(720px, calc(100vh - var(--hdr) - 70px)); --dw: min(calc((100vh - var(--hdr) - 16px) * .88), 640px); display: block; }
 .stage-col { width: 100%; display: grid; justify-items: center; transition: transform .45s cubic-bezier(.65, 0, .25, 1); }
 .studio.drawer-open:not(.big) .stage-col { transform: translateX(max(9vw, var(--T) / 2 + var(--dw) + 60px - 50vw)); }
 .mini-bar, .mini { display: none; }
-.drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.8556); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
+.drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); margin-top: calc(var(--dw) * -0.6006); left: 12px; width: var(--dw); transform: translateX(calc(-100% - 24px)); transition: transform .7s cubic-bezier(.65, 0, .25, 1); pointer-events: none; }
 .drawer-panel.open { transform: none; pointer-events: auto; }
-.drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 5.5%; top: 50%; width: 46px; height: 46px; margin-top: -23px; display: grid; place-items: center; cursor: pointer; color: var(--ink); filter: drop-shadow(0 1px 5px #000); }
+.drawer-push { all: unset; box-sizing: border-box; position: absolute; z-index: 2; right: 9%; top: 50%; width: 46px; height: 46px; margin-top: -23px; display: grid; place-items: center; cursor: pointer; color: var(--ink); filter: drop-shadow(0 1px 5px #000); }
 .drawer-push svg { width: 34px; height: 34px; stroke-width: 2.4; stroke-linecap: round; animation: tap 1.3s ease-in-out infinite; }
 @keyframes tap { 50% { transform: scale(1.35); } }
 .drawer-push svg { width: 24px; height: 24px; }
@@ -176,9 +176,9 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 
 /* cajon: foto real de un cajon antiguo (Australian Museum, CC BY 4.0) con el suelo forrado de papel pintado */
 .drawer-wrap { margin-bottom: .4rem; width: var(--dw); }
-.drawer { position: relative; container-type: size; width: 100%; aspect-ratio: 540 / 924; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
+.drawer { position: relative; container-type: size; width: 100%; aspect-ratio: 1540 / 1850; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
 .drawer > img { position: absolute; left: 50%; top: 50%; width: 100cqh; height: 100cqw; max-width: none; transform: translate(-50%, -50%) rotate(-90deg); user-select: none; }
-.drawer-floor { position: absolute; left: 18.5%; top: 6.7%; width: 63%; height: 86.6%; overflow: hidden; }
+.drawer-floor { position: absolute; left: 11.3%; top: 9.95%; width: 70%; height: 80.1%; overflow: hidden; }
 .drawer .tray { display: grid; grid-template-columns: repeat(auto-fill, 1cqw); grid-auto-rows: 1cqw; grid-auto-flow: row dense; justify-content: center; align-content: start; gap: 0; padding: .3cqw 0; max-height: 100%; height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #8a7a60 transparent; overscroll-behavior: contain; }
 .drawer .tray li { --h: auto; min-width: 0; min-height: 0; }
 .drawer .tray button { width: 100%; height: 100%; padding: .35cqw; box-sizing: border-box; }
@@ -205,7 +205,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .studio.big .stage-slot { inset: 0; width: 100%; height: 100%; box-shadow: 0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.6); }
 .studio.big .wardrobe-frame, .studio.big .door-hole { display: none; }
 .empty-hint { font-size: clamp(.7rem, 2.4vw, .95rem); padding: 0 .6rem; }
-@media (max-width: 960px) { .drawer-push { right: 50%; top: auto; bottom: 5%; margin: 0 -23px 0 0; } .drawer-wrap { width: min(100%, 560px); margin: 0 auto; } .drawer { aspect-ratio: 924 / 540; } .drawer > img { position: static; width: 100%; height: auto; transform: none; } .drawer-floor { left: 6.7%; top: 18.5%; width: 86.6%; height: 63%; } .studio { --avail: calc(100vh - 120px); } .drawer-panel { margin-top: 0; top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 55vh; transform: translateY(105%); } .drawer-panel.open { transform: none; } .studio.drawer-open:not(.big) .stage-col { transform: none; } }
+@media (max-width: 960px) { .drawer-push { right: 50%; top: auto; bottom: 5%; margin: 0 -23px 0 0; } .drawer-wrap { width: min(100%, 560px); margin: 0 auto; } .drawer { aspect-ratio: 1850 / 1540; } .drawer > img { position: static; width: 100%; height: auto; transform: none; } .drawer-floor { left: 9.95%; top: 11.3%; width: 80.1%; height: 70%; } .studio { --avail: calc(100vh - 120px); } .drawer-panel { margin-top: 0; top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 55vh; transform: translateY(105%); } .drawer-panel.open { transform: none; } .studio.drawer-open:not(.big) .stage-col { transform: none; } }
 
 /* iconos dentro del lienzo (arriba a la derecha) y barrita por prenda: solo el dibujo, sin cajas */
 .canvas-tools { position: absolute; top: 10px; right: calc(22.2% + 8px); z-index: 5; display: flex; gap: 14px; align-items: center; }
