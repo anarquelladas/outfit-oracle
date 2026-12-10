@@ -5,6 +5,9 @@ import * as api from './api'
 import type { Garment, Outfit } from './api'
 import { PRESETS, drawBackground } from './backgrounds'
 
+// bandeja del cajon: cada prenda ocupa un rectangulo de la rejilla (1 unidad = 1cqw del cajon) segun su categoria y su proporcion, y el grid denso las encaja
+const UNITS: Record<string, number> = { dress: 22, outerwear: 19, bottom: 16, top: 14, shoes: 9, accessory: 7 }
+const unitsOf = (cat: string) => UNITS[cat] ?? 12
 const TOOL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 28 : 20 // lado de cada icono de la barrita (mas grande con el dedo)
 const TOOLS_H = 6 * TOOL + 5 * 8 // alto de la barrita por prenda
 const S = 720 // el collage se dibuja siempre en 720x720; se escala a la pantalla
@@ -130,6 +133,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [modal, setModal] = useState<null | 'bg' | 'oracle' | 'save'>(null)
   const closeModal = useCallback(() => setModal(null), [])
   const [big, setBig] = useState(false)
+  const [ratios, setRatios] = useState<Record<number, number>>({})
+  const packed = useMemo(() => [...garments].sort((a, b) => unitsOf(b.category) - unitsOf(a.category)), [garments])
   const [showDrawer, setDrawerOpen] = useState(true) // el cajon empieza abierto y se cierra/abre con el icono
   useEffect(() => { if (!big) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setBig(false) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [big])
   const [tick, setTick] = useState(0)
@@ -276,13 +281,16 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
             <img src="/drawer.webp" alt="" aria-hidden="true" draggable={false} />
             <div className="drawer-floor">
               <ul className="tray">
-                {garments.map((g) => (
-                  <li key={g.id} data-cat={g.category || 'other'}>
-                    <button title={[g.color, g.category].filter(Boolean).join(' ')} draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
-                      <img src={api.uploadUrl(g.image)} alt="" draggable={false} />
-                    </button>
-                  </li>
-                ))}
+                {packed.map((g) => {
+                  const h = unitsOf(g.category); const w = Math.max(4, Math.round(h * (ratios[g.id] ?? 0.75)))
+                  return (
+                    <li key={g.id} data-cat={g.category || 'other'} style={{ gridRow: `span ${h + 1}`, gridColumn: `span ${w + 1}` }}>
+                      <button title={[g.color, g.category].filter(Boolean).join(' ')} draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
+                        <img src={api.uploadUrl(g.image)} alt="" draggable={false} onLoad={(e) => { const i = e.currentTarget; if (i.naturalHeight) setRatios((r) => (r[g.id] ? r : { ...r, [g.id]: i.naturalWidth / i.naturalHeight })) }} />
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           </div>
