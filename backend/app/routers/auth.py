@@ -7,6 +7,7 @@ import secrets
 
 from ..config import settings
 from ..db import get_db
+from ..demo_seed import seed_closet
 from ..deps import current_user
 from ..models import User
 from ..schemas import RegisterIn, TokenOut, UserOut
@@ -48,4 +49,5 @@ def demo(db: Session = Depends(get_db)):
     user = User(username=name, email=f"{name}@demo.invalid", password_hash=hash_password(secrets.token_urlsafe(24)), is_demo=True)
     db.add(user)
     db.commit()
+    seed_closet(db, user.id)
     return TokenOut(access_token=create_token(user.id))

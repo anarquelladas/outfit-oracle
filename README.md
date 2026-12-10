@@ -40,3 +40,6 @@ Font: Billa Mount. Part of my portfolio.
 ## Deploy (free tier)
 - **API → Render:** use the blueprint in `render.yaml` (New → Blueprint → this repo). Set `GEMINI_API_KEY` and `CORS_ORIGINS` (the frontend URL) when asked. The free tier sleeps when idle and has no persistent disk, which is fine for a guest demo.
 - **Frontend → Cloudflare Pages:** root `frontend`, build `npm run build`, output `dist`, `NODE_VERSION=22`, and the variable `VITE_API_URL` = the Render URL (no trailing slash).
+
+## Credits
+Sample garments in the demo closet (`backend/demo_garments/`) are photographs from The Metropolitan Museum of Art's Open Access collection (CC0), via Wikimedia Commons; the exact files are listed in `backend/demo_garments/manifest.json`.
