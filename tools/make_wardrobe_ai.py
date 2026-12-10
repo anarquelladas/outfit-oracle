@@ -9,16 +9,27 @@ BOX = (230, 60, 1820, 2000)
 POLY = [(572, 493), (572, 538), (560, 545), (541, 552), (537, 575), (537, 1760), (548, 1772), (570, 1792), (577, 1810), (577, 1833),
         (1465, 1833), (1465, 1790), (1485, 1775), (1500, 1762), (1500, 575), (1490, 545), (1470, 525), (1467, 493)]
 im = Image.open(src).convert('RGB')
+full = np.array(im)
+hsv = cv2.cvtColor(full, cv2.COLOR_RGB2HSV)
+# fondo = pared gris (poco saturada y clara); el armario es marron oscuro y saturado
+wall = ((hsv[..., 1] < 85) & (hsv[..., 2] > 105)).astype(np.uint8)
+n, lab, st, _ = cv2.connectedComponentsWithStats(wall, connectivity=4)
+bgm = np.zeros(wall.shape, np.uint8)
+for i in range(1, n):
+    x, y, w_, h_, area = st[i]
+    touches = x == 0 or y == 0 or x + w_ >= wall.shape[1] or y + h_ >= wall.shape[0]
+    if touches or area > 4000:
+        bgm[lab == i] = 255
+fg = 255 - bgm
+fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+fg = cv2.erode(fg, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))  # quita el halo claro del borde
+cs, _ = cv2.findContours(fg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+big = max(cs, key=cv2.contourArea)
+fg2 = np.zeros_like(fg); cv2.drawContours(fg2, [big], -1, 255, -1)
+# huecos internos grandes (entre las volutas) tambien son fondo
+fg = np.where((fg2 > 0) & (fg > 0), 255, 0).astype(np.uint8)
+alpha = cv2.GaussianBlur(fg, (0, 0), 1.1)[BOX[1]:BOX[3], BOX[0]:BOX[2]]
 crop = np.array(im.crop(BOX))
-k = 900 / max(crop.shape[:2]); small = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-h, w = small.shape[:2]; m = int(min(h, w) * 0.02); mask = np.zeros((h, w), np.uint8)
-cv2.grabCut(small, mask, (m, m, w - 2 * m, h - 2 * m), np.zeros((1, 65)), np.zeros((1, 65)), 8, cv2.GC_INIT_WITH_RECT)
-fg = np.where((mask == 1) | (mask == 3), 255, 0).astype(np.uint8)
-fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
-cs, _ = cv2.findContours(fg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-fg = np.zeros_like(fg); cv2.drawContours(fg, [max(cs, key=cv2.contourArea)], -1, 255, -1)
-fg = cv2.erode(fg, np.ones((3, 3), np.uint8))
-alpha = cv2.resize(cv2.GaussianBlur(fg, (5, 5), 0), (crop.shape[1], crop.shape[0]), interpolation=cv2.INTER_LINEAR)
 xs = [p[0] for p in POLY]; ys = [p[1] for p in POLY]
 hx, hy, hw, hh = min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
 im.crop((hx, hy, hx + hw, hy + hh)).save(f'{out}/wardrobe-doors.webp', quality=88)
