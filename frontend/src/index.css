@@ -287,3 +287,14 @@ header::before { content: ''; position: absolute; inset: 0 0 -6px; z-index: -1; 
 form.panel.row { border: 0; background: url('/gothic/plank-3.webp') center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .6)); padding: 2.2rem 3.4rem; margin-bottom: 1.6rem; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, .7); }
 form.panel.row > button.plain { background: rgba(14, 13, 11, .55); border: 1px solid var(--line); color: var(--ink); filter: none; font-weight: 400; letter-spacing: .12em; min-height: 0; padding: .4rem 1.4rem; text-shadow: none; transform: none; }
 form.panel.row > button.plain:hover:not(:disabled) { border-color: var(--ink); filter: none; transform: none; }
+/* campos del formulario alineados sobre el tablon */
+form.panel.row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: .5rem 1.2rem; align-items: end; padding: 2.4rem 3.8rem 2.2rem; }
+form.panel.row > label { min-width: 0; }
+form.panel.row input:not([type='checkbox']) { box-sizing: border-box; height: 2.6rem; width: 100%; margin: 0; }
+form.panel.row input[type='file'] { padding: 0 .4rem; line-height: 2.6rem; overflow: hidden; }
+form.panel.row input[type='file']::file-selector-button { height: 1.9rem; margin: 0 .5rem 0 0; vertical-align: middle; }
+form.panel.row label.check { display: flex; align-items: center; gap: .5rem; height: 2.6rem; white-space: nowrap; }
+form.panel.row > button.plain { grid-column: 1; justify-self: start; }
+@media (max-width: 760px) { form.panel.row { grid-template-columns: 1fr; padding: 2rem 2.2rem; } form.panel.row > button.plain { grid-column: 1; } }
+form.panel.row input[type='file'] { line-height: normal; padding: 0 .5rem; display: flex; align-items: center; font-size: .85rem; }
+form.panel.row input[type='file']::file-selector-button { height: auto; padding: .3rem .7rem; margin: 0 .6rem 0 0; font-size: .85rem; line-height: 1.2; }
