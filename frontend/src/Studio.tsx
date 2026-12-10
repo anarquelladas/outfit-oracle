@@ -128,7 +128,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const [phone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches)
   const [big, setBig] = useState(() => phone && (doorsSeen || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)))
   const [ratios, setRatios] = useState<Record<number, number>>({})
-  const packed = useMemo(() => [...garments].sort((a, b) => unitsOf(b.category) - unitsOf(a.category)), [garments])
+  // mezcla estable (por id): un poco de todo, grandes y pequeñas revueltas; el grid denso rellena los huecos
+  const packed = useMemo(() => { const h = (n: number) => { let x = (n + 0x9e3779b9) | 0; x = Math.imul(x ^ (x >>> 16), 0x85ebca6b); x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35); return (x ^ (x >>> 16)) >>> 0 }; return [...garments].sort((a, b) => h(a.id) - h(b.id)) }, [garments])
   const [showDrawer, setDrawerOpen] = useState(false) // el cajon se abre con el brillo de la derecha o con el icono
   // intro: el armario aparece entero y centrado; al abrirse las puertas se hace zoom hasta que el lienzo queda amplio
   const [skipIntro] = useState(() => doorsSeen || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches))

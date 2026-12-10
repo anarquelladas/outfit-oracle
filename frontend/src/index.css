@@ -551,3 +551,22 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 @media (max-width: 960px) { @supports (height: 100dvh) { .studio { --avail: calc(100dvh - 120px); } } }
 .studio.settled .wardrobe { transition: none; } /* la animacion de zoom solo en la intro, no al ampliar/reducir el lienzo */
 @media (min-width: 701px) { .studio.big .wardrobe { width: min(100%, 1000px, calc(var(--avail) * 1.05)); } } /* ampliar = lienzo mucho mas grande (se baja con el scroll), no solo sin armario */
+/* cajon: en escritorio sale del lateral izquierdo (como al principio); desde abajo sobre el lienzo solo en movil */
+@media (min-width: 701px) {
+  .drawer-panel { position: fixed; z-index: 30; top: calc(var(--hdr) + (100vh - var(--hdr)) / 2); bottom: auto; right: auto; left: 12px; margin: calc(var(--dw) * -0.6052) 0 0 0; --dw: min(calc((100vh - var(--hdr) - 56px) * .823), 640px, 38vw); width: var(--dw); max-height: none; transform: translateX(calc(-100% - 24px)); visibility: visible; opacity: 1; }
+  .drawer-panel.open { transform: none; }
+  .studio.drawer-open:not(.big) .stage-col { transform: translateX(calc((var(--dw) + 36px) / 2)); }
+  .studio.drawer-open.zoomed:not(.big) .wardrobe { width: min(calc(var(--T) / 0.5836), calc(100vw - var(--dw) - 80px)); }
+  .drawer-wrap { margin: 0 0 .4rem; width: var(--dw); }
+  .drawer { aspect-ratio: 991 / 1200; }
+  .drawer > img { position: absolute; left: 50%; top: 50%; width: 100cqh; height: 100cqw; transform: translate(-50%, -50%) rotate(-90deg); }
+  .drawer-floor { left: 11.66%; top: 10.29%; width: 70.45%; height: 79.59%; }
+  .drawer-push, .drawer-push:hover { right: 7%; left: auto; top: 50%; bottom: auto; margin: -27px 0 0 0; width: 54px; height: 54px; }
+  .drawer-push img { width: 34px; height: 34px; }
+}
+/* movil: el cajon viene de abajo, asi que el frente con el tirador queda arriba (borde que avanza) */
+@media (max-width: 700px) {
+  .drawer > img { transform: rotate(180deg); }
+  .drawer-floor { left: 10.29%; top: 17.89%; }
+  .drawer-push, .drawer-push:hover { top: 1%; bottom: auto; }
+}
