@@ -137,7 +137,7 @@ main { padding-top: .6rem; }
 .tray button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 /* estudio sin scroll: el armario se ajusta al alto de la ventana */
-.studio { grid-template-columns: minmax(0, min(720px, calc((100vh - 170px) * 1.0139))) minmax(0, 1fr); }
+.studio { grid-template-columns: minmax(0, min(720px, calc((100vh - 140px) * 1.0139))) minmax(0, 440px); justify-content: start; gap: 2rem; }
 .mini-bar { display: flex; gap: .5rem; margin-bottom: .6rem; }
 .mini { padding: .15rem .8rem; font-size: .9rem; }
 
@@ -163,7 +163,7 @@ main { padding-top: .6rem; }
 /* cajon: foto real de un cajon antiguo (Australian Museum, CC BY 4.0) con el suelo forrado de papel pintado */
 .drawer-wrap { margin-bottom: 1rem; }
 .drawer { position: relative; container-type: inline-size; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
-.drawer > img { display: block; width: 100%; height: auto; user-select: none; }
+.drawer > img { display: block; width: 100%; aspect-ratio: 1.38; height: auto; object-fit: fill; user-select: none; }
 .drawer-floor { position: absolute; left: 12%; top: 18%; width: 72%; height: 56%; overflow: hidden; }
 .drawer .tray { max-height: 100%; height: 100%; align-content: center; gap: 1.2cqw 1.6cqw; padding: .4cqw; overflow-y: auto; }
 .drawer .tray li { --h: 7cqw; }

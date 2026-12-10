@@ -136,7 +136,8 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
 
   useEffect(() => {
     const fit = () => setSize(Math.min(S, Math.max(280, (wrap.current?.clientWidth ?? S))))
-    fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit)
+    fit(); const ro = new ResizeObserver(fit); if (wrap.current) ro.observe(wrap.current.parentElement ?? wrap.current)
+    return () => ro.disconnect()
   }, [])
 
   // cargar un outfit para editarlo
