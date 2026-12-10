@@ -6,7 +6,7 @@ im = cv2.imread(src, cv2.IMREAD_UNCHANGED)
 def warp(pts, w, h):
     M = cv2.getPerspectiveTransform(np.float32(pts), np.float32([[0, 0], [w, 0], [w, h], [0, h]]))
     return cv2.warpPerspective(im, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-FW, FH, WS, BH, FRH = 800, 340, 62, 62, 120
+FW, FH, WS, BH, FRH = 800, 340, 62, 100, 100
 W, H = FW + 2 * WS, BH + FH + FRH
 o = np.zeros((H, W, 4), np.uint8)
 o[0:BH + FH, 0:WS] = warp([(172, 12), (205, 102), (108, 452), (8, 462)], WS, BH + FH)
