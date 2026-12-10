@@ -342,8 +342,9 @@ form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row >
 form.panel.row input:not([type='checkbox']):not([type='file']):focus { background: rgba(214, 202, 174, .6); }
 form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); }
 form.panel.row input::placeholder { color: #fff7e4; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); }
-/* disposicion: tres campos arriba; abajo la casilla a la izquierda y el boton a la derecha */
-form.panel.row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); row-gap: 1.1rem; }
-form.panel.row label.check { grid-column: 1 / 3; grid-row: 2; }
-form.panel.row > button.plain { grid-column: 3; grid-row: 2; justify-self: end; padding: .55rem 2rem; }
-@media (max-width: 760px) { form.panel.row { grid-template-columns: 1fr; } form.panel.row label.check, form.panel.row > button.plain { grid-column: 1; grid-row: auto; justify-self: start; } }
+/* selector de fotos mas pequeno */
+form.panel.row { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+form.panel.row input[type='file'] { font-size: .72rem; height: 2.6rem; }
+form.panel.row input[type='file']::file-selector-button { height: 2rem; padding: 0 .7rem; margin-right: .5rem; font-size: .72rem; }
+form.panel.row > button.plain { white-space: nowrap; width: max-content; grid-column: 1 / 3; padding: .55rem 2rem; min-height: 0; }
+form.panel.row { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1fr); }

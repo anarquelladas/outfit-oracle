@@ -16,7 +16,7 @@ export default function Closet({ garments, reload }: { garments: Garment[]; relo
     const f = new FormData(form)
     const files = f.getAll('file') as File[]
     const category = String(f.get('category')), brand = String(f.get('brand'))
-    const cutout = f.get('cutout') ? 'true' : 'false'
+    const cutout = 'true' // el fondo siempre se elimina
     run(async () => {
       for (const [i, file] of files.entries()) {
         setProgress(`${cutout === 'true' ? 'Cutting out the background' : 'Uploading'}… ${i + 1}/${files.length}`)
@@ -33,7 +33,6 @@ export default function Closet({ garments, reload }: { garments: Garment[]; relo
         <label>Photos<input name="file" type="file" accept="image/*" multiple required /></label>
         <label>Category<input name="category" placeholder="the oracle will guess" /></label>
         <label>Brand<input name="brand" /></label>
-        <label className="check"><input name="cutout" type="checkbox" defaultChecked /> Remove background</label>
         <button className="plain" disabled={busy}>{busy ? progress || 'Working…' : 'Add to closet'}</button>
       </form>
       {error && <p className="error" role="alert">{error}</p>}
