@@ -16,6 +16,7 @@ Rebuild of my final-year project (PHP + MySQL) with a modern stack: **FastAPI ·
 - The AI layer is a swappable provider (`app/llm.py`): Gemini (free tier, the default if `GEMINI_API_KEY` is set) or Claude (`ANTHROPIC_API_KEY`, pay-per-use). With neither key the app still works and AI endpoints answer `503`.
 - Privacy note: garment photos are sent to the chosen AI provider; free tiers may use inputs to improve their models, so do not upload private photos to a demo.
 - No API keys in the repo; secrets live in `.env`, which is git-ignored.
+- Abuse protection for a public demo: `DEMO_MODE=true` enables one-click guest accounts, and every user has a daily AI call limit (guests get fewer), so a shared free-tier key can't be drained.
 
 ## Run it
 ```bash

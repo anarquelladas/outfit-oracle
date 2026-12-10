@@ -32,4 +32,4 @@ app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads"
 
 @app.get("/api/health")
 def health():
-    return {"ok": True}
+    return {"ok": True, "demo": settings.demo_mode}

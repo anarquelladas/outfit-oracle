@@ -26,6 +26,12 @@ export async function login(username: string, password: string) {
   token = r.access_token
   localStorage.setItem('oo-token', token)
 }
+export async function demoLogin() {
+  const r = await call<{ access_token: string }>('/auth/demo', { method: 'POST' })
+  token = r.access_token
+  localStorage.setItem('oo-token', token)
+}
+export const demoAvailable = () => fetch('/api/health').then((r) => r.json()).then((d) => d.demo === true).catch(() => false)
 export const register = (username: string, email: string, password: string) => call('/auth/register', json('POST', { username, email, password }))
 
 export const getGarments = () => call<Garment[]>('/garments')

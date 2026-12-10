@@ -96,3 +96,28 @@ def test_llm_not_configured_is_503(client, monkeypatch):
     for _ in range(2):
         upload(client, a, category="top")
     assert client.post("/api/ai/suggest", headers=a, json={"occasion": "dinner"}).status_code == 503
+
+
+def test_ai_daily_limit(client, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "ai_daily_limit", 2)
+    a = make_user(client)
+    for _ in range(2):
+        upload(client, a, category="top")
+    with patch("app.routers.ai._ask", return_value={"garment_ids": [1], "reasoning": "ok"}):
+        codes = [client.post("/api/ai/suggest", headers=a, json={"occasion": "dinner"}).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+def test_demo_account_only_when_enabled(client, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "demo_mode", False)
+    assert client.post("/api/auth/demo").status_code == 404
+    monkeypatch.setattr(settings, "demo_mode", True)
+    tok = client.post("/api/auth/demo").json()["access_token"]
+    h = {"Authorization": f"Bearer {tok}"}
+    assert client.get("/api/auth/me", headers=h).json()["username"].startswith("guest-")
+    monkeypatch.setattr(settings, "demo_ai_daily_limit", 0)
+    assert client.post("/api/ai/suggest", headers=h, json={"occasion": "dinner"}).status_code == 429

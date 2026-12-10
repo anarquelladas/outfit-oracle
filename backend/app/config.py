@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"  # los modelos cambian: ver la lista vigente en AI Studio
     anthropic_api_key: str = ""
     ai_model: str = "claude-sonnet-5-5"
+    ai_daily_limit: int = 10
+    demo_ai_daily_limit: int = 5
+    demo_mode: bool = False  # activa el acceso con un clic (POST /api/auth/demo)
     cors_origins: str = "http://localhost:5173"
 
 
