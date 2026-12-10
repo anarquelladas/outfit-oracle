@@ -306,3 +306,44 @@ form.panel.row input[type='checkbox'] { appearance: none; -webkit-appearance: no
 form.panel.row input[type='checkbox']::after { content: ''; width: .62rem; height: .32rem; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
 form.panel.row input[type='checkbox']:checked::after { opacity: 1; }
 form.panel.row input[type='file']::file-selector-button { background: rgba(14, 13, 11, .45); border: 1px solid rgba(233, 223, 200, .3); color: var(--ink); font-family: var(--caps); letter-spacing: .08em; }
+/* campos sin caja: solo una linea de hueso, como escritos sobre el tablon */
+form.panel.row input:not([type='checkbox']) { background: transparent; border: 0; border-bottom: 1px solid rgba(233, 223, 200, .6); box-shadow: none; border-radius: 0; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); }
+form.panel.row input:not([type='checkbox']):focus { background: transparent; border-bottom-color: var(--ink); }
+form.panel.row input[type='checkbox'] { background: transparent; box-shadow: none; border-radius: 0; }
+form.panel.row input[type='file'] { padding-left: 0; }
+form.panel.row input[type='file']::file-selector-button { background: transparent; border: 1px solid rgba(233, 223, 200, .6); text-shadow: 0 1px 3px #000; }
+form.panel.row > button.plain { background: transparent; border: 1px solid rgba(233, 223, 200, .6); text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .8); }
+/* campos oscuros, madera quemada: marron casi negro con borde de hueso fino */
+form.panel.row input:not([type='checkbox']) { background: rgba(18, 11, 6, .72); border: 1px solid rgba(233, 223, 200, .3); border-radius: 0; box-shadow: inset 0 2px 8px rgba(0, 0, 0, .7); text-shadow: none; padding-left: .7rem; }
+form.panel.row input:not([type='checkbox']):focus { background: rgba(18, 11, 6, .82); border-color: rgba(233, 223, 200, .6); }
+form.panel.row input[type='checkbox'] { background: rgba(18, 11, 6, .72); border: 1px solid rgba(233, 223, 200, .4); box-shadow: inset 0 2px 5px rgba(0, 0, 0, .7); }
+form.panel.row input[type='file']::file-selector-button { background: rgba(8, 5, 3, .55); border: 1px solid rgba(233, 223, 200, .35); text-shadow: none; }
+form.panel.row > button.plain { background: rgba(18, 11, 6, .72); border: 1px solid rgba(233, 223, 200, .3); box-shadow: inset 0 2px 8px rgba(0, 0, 0, .7); text-shadow: none; }
+/* bordes irregulares, como tallados a mano; el selector de archivos sin caja doble */
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { border: 0; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .16), inset 0 3px 10px rgba(0, 0, 0, .75); }
+form.panel.row label:nth-of-type(2) input { clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); }
+form.panel.row label:nth-of-type(3) input { clip-path: polygon(1% 0, 37% 4%, 70% 0, 99% 3%, 100% 48%, 98% 100%, 55% 96%, 20% 100%, 0 94%, 2% 50%); }
+form.panel.row > button.plain { clip-path: polygon(0 4%, 22% 0, 64% 5%, 100% 0, 99% 55%, 100% 100%, 58% 94%, 18% 100%, 1% 96%); }
+form.panel.row input[type='file'] { background: transparent; border: 0; box-shadow: none; padding: 0; clip-path: none; }
+form.panel.row input[type='file']::file-selector-button { background: rgba(18, 11, 6, .72); height: 2.6rem; padding: 0 1.1rem; margin: 0 .8rem 0 0; clip-path: polygon(0 5%, 18% 0, 55% 4%, 100% 0, 99% 50%, 100% 100%, 60% 95%, 20% 100%, 1% 94%); }
+form.panel.row input[type='checkbox'] { border: 0; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .35), inset 0 2px 5px rgba(0, 0, 0, .7); clip-path: polygon(0 8%, 12% 0, 100% 6%, 96% 100%, 8% 94%); }
+/* version mas clara: madera calida translucida */
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button, form.panel.row input[type='checkbox'] { background: rgba(120, 88, 58, .38); }
+form.panel.row input:not([type='checkbox']):not([type='file']):focus { background: rgba(120, 88, 58, .5); }
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .28), inset 0 2px 6px rgba(0, 0, 0, .4); }
+form.panel.row input::placeholder { color: rgba(233, 223, 200, .7); }
+/* tono del encaje: hueso grisaceo */
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button, form.panel.row input[type='checkbox'] { background: rgba(205, 192, 163, .3); }
+form.panel.row input:not([type='checkbox']):not([type='file']):focus { background: rgba(205, 192, 163, .4); }
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 2px 6px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .6); }
+form.panel.row input::placeholder { color: rgba(245, 238, 220, .85); }
+/* aun mas cerca del tono del encaje */
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button, form.panel.row input[type='checkbox'] { background: rgba(214, 202, 174, .5); }
+form.panel.row input:not([type='checkbox']):not([type='file']):focus { background: rgba(214, 202, 174, .6); }
+form.panel.row input:not([type='checkbox']):not([type='file']), form.panel.row > button.plain, form.panel.row input[type='file']::file-selector-button { text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); }
+form.panel.row input::placeholder { color: #fff7e4; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); }
+/* disposicion: tres campos arriba; abajo la casilla a la izquierda y el boton a la derecha */
+form.panel.row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); row-gap: 1.1rem; }
+form.panel.row label.check { grid-column: 1 / 3; grid-row: 2; }
+form.panel.row > button.plain { grid-column: 3; grid-row: 2; justify-self: end; padding: .55rem 2rem; }
+@media (max-width: 760px) { form.panel.row { grid-template-columns: 1fr; } form.panel.row label.check, form.panel.row > button.plain { grid-column: 1; grid-row: auto; justify-self: start; } }
