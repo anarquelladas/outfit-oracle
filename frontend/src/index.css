@@ -446,9 +446,9 @@ form.panel.auth { max-width: 440px; border: 0; background: url('/gothic/sign.web
 .auth input { box-sizing: border-box; background: rgba(214, 202, 174, .5); border: 0; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 2px 6px rgba(0, 0, 0, .3); color: var(--ink); height: 2.4rem; text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); }
 .auth input:focus { outline: none; background: rgba(214, 202, 174, .6); }
 .auth button:not(.link), .auth button:not(.link):not(:disabled):hover { background: rgba(214, 202, 174, .5); background-image: none; -webkit-mask: none; mask: none; border: 0; filter: none; transform: none; box-shadow: inset 0 0 0 1px rgba(233, 223, 200, .4), inset 0 2px 6px rgba(0, 0, 0, .3); text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, .9); min-height: 2.6rem; padding: .4rem 1.4rem; clip-path: polygon(0 6%, 3% 0, 41% 3%, 78% 0, 100% 5%, 99% 62%, 100% 96%, 62% 100%, 24% 97%, 2% 100%, 1% 55%); }
-.auth button.primary.primary, .auth button.primary.primary:not(:disabled):hover { background: rgba(154, 33, 51, .62); }
+.auth button.primary.primary, .auth button.primary.primary:not(:disabled):hover { background: rgba(88, 14, 26, .88); }
 .auth button:not(.link):not(:disabled):hover { background: rgba(214, 202, 174, .62); }
-.auth button.primary.primary:not(:disabled):hover { background: rgba(170, 40, 60, .72); }
+.auth button.primary.primary:not(:disabled):hover { background: rgba(108, 20, 34, .92); }
 .auth .small.or, .auth .small { text-shadow: 0 1px 3px #000; }
 @media (max-width: 480px) { form.panel.auth { padding: 2.4rem 2rem 2.8rem; } }
 form.panel.auth button:not(.link) { background-image: none !important; -webkit-mask: none !important; mask: none !important; }
@@ -535,3 +535,17 @@ body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
 /* herramientas: ampliar lienzo solo en la esquina izquierda; el resto a la derecha; el cajon va aparte */
 .canvas-tools.tool-left, .studio.big .canvas-tools.tool-left { right: auto; left: 10px; }
 @media (max-width: 600px) { .studio:not(.big) .canvas-tools.tool-left { left: 4px; right: auto; } }
+/* movil: cajon dentro de la pagina, superpuesto al final del lienzo (la barra del navegador no lo tapa) */
+@media (max-width: 700px) {
+  .studio { position: relative; }
+  .drawer-panel { position: absolute; bottom: 0; top: auto; left: 50%; z-index: 45; visibility: hidden; opacity: 0; transform: translate(-50%, 12%); transition: transform .5s cubic-bezier(.65, 0, .25, 1), opacity .4s ease, visibility 0s linear .5s; }
+  .drawer-panel.open { visibility: visible; opacity: 1; transform: translate(-50%, 0); transition: transform .5s cubic-bezier(.65, 0, .25, 1), opacity .4s ease, visibility 0s; }
+  .studio { padding-bottom: 1rem; }
+}
+/* fondos con foto: miniaturas mas grandes */
+.swatch { width: 52px; height: 72px; background-position: center; }
+/* revision movil (agente): zonas de toque, dvh y arrastre nativo */
+@media (pointer: coarse) { .icon-btn { min-width: 40px; min-height: 40px; align-items: center; justify-content: center; } .canvas-tools { gap: 4px; } .day .add { min-height: 40px; height: 40px; } .day { min-height: 92px; } }
+.tray button, .drawer .tray button { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
+@supports (height: 100dvh) { .studio { --avail: calc(100dvh - var(--hdr) - 16px); } .modal { max-height: calc(100dvh - 2rem); } .picker { max-height: 70dvh; } }
+@media (max-width: 960px) { @supports (height: 100dvh) { .studio { --avail: calc(100dvh - 120px); } } }
