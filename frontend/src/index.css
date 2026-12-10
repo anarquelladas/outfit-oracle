@@ -459,3 +459,14 @@ form.panel.auth button:not(.link):not(.primary):not(:disabled):hover { backgroun
 /* Studio: el pie de creditos no asoma mientras el armario aun se acerca */
 .credits { transition: opacity .5s ease, visibility .5s; }
 body:has(.studio:not(.settled)) .credits { opacity: 0; visibility: hidden; }
+@media (max-width: 480px) {
+  form.panel.auth { padding: 2.8rem 1.5rem 3rem; }
+  form.panel.auth > * { min-width: 0; }
+  form.panel.auth button:not(.link) { letter-spacing: .03em; font-size: .8rem; padding: .4rem .5rem; }
+}
+@media (max-width: 760px) {
+  form.panel.row { grid-template-columns: minmax(0, 1fr); row-gap: .5rem; padding: 2.4rem 2.4rem 3.4rem; }
+  form.panel.row > button.plain { justify-self: stretch; grid-column: 1; }
+}
+@media (max-width: 960px) { .drawer-glow { left: 50%; top: auto; bottom: 18px; margin: 0 0 0 -25px; } }
+@media (max-width: 960px) { .credits { padding-bottom: 5.5rem; } }
