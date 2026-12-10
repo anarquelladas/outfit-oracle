@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
+from ..cutout import remove_background
 from ..db import get_db
 from ..deps import current_user
 from ..models import Garment, User
@@ -15,6 +16,13 @@ from ..schemas import GarmentOut, GarmentUpdate
 
 router = APIRouter(prefix="/api/garments", tags=["garments"])
 MAX_BYTES = 8 * 1024 * 1024
+
+
+def _safe_cutout(img: Image.Image) -> Image.Image:
+    try:
+        return remove_background(img)
+    except Exception:  # sin modelo o sin memoria: se guarda la foto tal cual
+        return img
 
 
 def _own(db: Session, user: User, garment_id: int) -> Garment:
@@ -39,6 +47,7 @@ async def upload_garment(
     brand: str = Form(""),
     color: str = Form(""),
     style: str = Form(""),
+    cutout: bool = Form(True),
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
@@ -50,7 +59,10 @@ async def upload_garment(
         img.load()
     except (UnidentifiedImageError, OSError):
         raise HTTPException(400, "File is not a valid image")
-    # re-encode: strips metadata and guarantees a safe extension chosen by us, not the client
+    img.thumbnail((1400, 1400))  # limita memoria y tamano
+    if cutout:
+        img = _safe_cutout(img)
+    # re-codifica: sin metadatos y con una extension elegida por nosotros, no por el cliente
     name = f"{uuid.uuid4().hex}.webp"
     folder = Path(settings.upload_dir)
     folder.mkdir(parents=True, exist_ok=True)
@@ -77,3 +89,13 @@ def delete_garment(garment_id: int, user: User = Depends(current_user), db: Sess
     (Path(settings.upload_dir) / g.image).unlink(missing_ok=True)
     db.delete(g)
     db.commit()
+
+
+@router.post("/{garment_id}/cutout", response_model=GarmentOut)
+def cutout_again(garment_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Vuelve a quitar el fondo de una prenda ya subida."""
+    g = _own(db, user, garment_id)
+    path = Path(settings.upload_dir) / g.image
+    out = remove_background(Image.open(path).convert("RGB"))
+    out.save(path, "WEBP", quality=88)
+    return g

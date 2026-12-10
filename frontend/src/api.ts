@@ -1,5 +1,8 @@
 export interface Garment { id: number; image: string; category: string; brand: string; color: string; style: string }
-export interface Outfit { id: number; name: string; note: string; garments: Garment[] }
+export interface LayoutItem { garment_id: number; x: number; y: number; scale: number; rotation: number; flip_x: boolean }
+export interface Layout { background: { kind: 'color' | 'preset'; value: string }; items: LayoutItem[] }
+export interface Outfit { id: number; name: string; note: string; tags: string[]; layout: Layout; preview: string; garments: Garment[] }
+export interface OutfitInput { name: string; tags: string[]; layout: Layout }
 export interface EventItem { id: number; title: string; day: string; outfit_id: number | null }
 export interface Suggestion { garment_ids: number[]; reasoning: string }
 
@@ -25,16 +28,10 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 const json = (method: string, body: unknown): RequestInit => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
-export async function login(username: string, password: string) {
-  const r = await call<{ access_token: string }>('/auth/login', { method: 'POST', body: new URLSearchParams({ username, password }) })
-  token = r.access_token
-  localStorage.setItem('oo-token', token)
-}
-export async function demoLogin() {
-  const r = await call<{ access_token: string }>('/auth/demo', { method: 'POST' })
-  token = r.access_token
-  localStorage.setItem('oo-token', token)
-}
+async function storeToken(r: { access_token: string }) { token = r.access_token; localStorage.setItem('oo-token', token) }
+export const login = async (username: string, password: string) =>
+  storeToken(await call('/auth/login', { method: 'POST', body: new URLSearchParams({ username, password }) }))
+export const demoLogin = async () => storeToken(await call('/auth/demo', { method: 'POST' }))
 export const demoAvailable = () => fetch(`${BASE}/api/health`).then((r) => r.json()).then((d) => d.demo === true).catch(() => false)
 export const register = (username: string, email: string, password: string) => call('/auth/register', json('POST', { username, email, password }))
 
@@ -48,7 +45,9 @@ export const deleteGarment = (id: number) => call<void>(`/garments/${id}`, { met
 export const tagGarment = (id: number) => call<Garment>(`/ai/garments/${id}/tag`, { method: 'POST' })
 
 export const getOutfits = () => call<Outfit[]>('/outfits')
-export const createOutfit = (name: string, garment_ids: number[]) => call<Outfit>('/outfits', json('POST', { name, garment_ids }))
+export const createOutfit = (o: OutfitInput) => call<Outfit>('/outfits', json('POST', o))
+export const updateOutfit = (id: number, o: OutfitInput) => call<Outfit>(`/outfits/${id}`, json('PUT', o))
+export const uploadPreview = (id: number, blob: Blob) => { const f = new FormData(); f.append('file', blob, 'preview.png'); return call<Outfit>(`/outfits/${id}/preview`, { method: 'POST', body: f }) }
 export const deleteOutfit = (id: number) => call<void>(`/outfits/${id}`, { method: 'DELETE' })
 export const suggest = (occasion: string, weather: string) => call<Suggestion>('/ai/suggest', json('POST', { occasion, weather }))
 

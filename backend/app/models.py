@@ -45,6 +45,9 @@ class Outfit(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     name: Mapped[str] = mapped_column(String(100), default="")
     note: Mapped[str] = mapped_column(Text, default="")
+    tags: Mapped[str] = mapped_column(String(255), default="")
+    layout: Mapped[str] = mapped_column(Text, default="{}")  # JSON del collage: fondo y prendas con posicion, escala y giro
+    preview: Mapped[str] = mapped_column(String(255), default="")  # imagen aplanada del collage
     garments: Mapped[list[Garment]] = relationship(secondary=outfit_garments)
 
 

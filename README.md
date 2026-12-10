@@ -5,11 +5,16 @@ A digital closet, an outfit composer, an event planner and an AI stylist, in the
 Rebuild of my final-year project (PHP + MySQL) with a modern stack: **FastAPI · SQLAlchemy · React · TypeScript · LLM (Gemini free tier or Claude)**.
 
 ## What it does
-- **Closet:** upload a photo of a garment; a vision model looks at it and fills in category, colour and style.
-- **Outfits:** compose looks by picking pieces, or tell the oracle the occasion and weather and it suggests one from *your* closet.
-- **Planner:** attach outfits to events on a calendar.
+- **Closet:** upload photos of your clothes (several at once). The server **cuts out the background** automatically, and a vision model fills in category, colour and style.
+- **Studio:** a collage canvas, like a moodboard. Drag pieces in from your closet, **move, resize, rotate and flip** them, reorder layers, and change the **background** (generated auras, starry night, old paper, velvet, or any colour). Export as PNG or save the look.
+- **Oracle:** tell it the occasion and weather and it composes a look from *your* closet and lays it out on the canvas.
+- **Looks:** your saved collages, editable at any time (layout, background and layers are stored, not just a flat image).
+- **Planner:** a month calendar; drag a look onto a day.
 
 ## Decisions worth a look
+- Background removal runs on the server with **U²-Net (small, Apache-2.0) via onnxruntime**: no paid API, no keys, ~1 s per photo on CPU. It falls back to the untouched photo if the model cannot run.
+- The collage is stored as **structured JSON** (background + pieces with position, scale, rotation, flip, layer order), validated with Pydantic, plus a flattened WebP preview generated in the browser (react-konva / Konva).
+- Backgrounds are generated in code (gradients and noise), so there are no third-party images to license.
 - Passwords hashed with bcrypt, JWT auth, every query scoped to the owner (users can't touch each other's data; covered by tests).
 - Uploaded images are decoded and re-encoded to WebP on the server: no client-chosen filenames or extensions, metadata stripped, 8 MB cap.
 - The AI only gets ids from the user's own closet and its answer is validated: invented ids are discarded.
@@ -42,4 +47,6 @@ Font: Billa Mount. Part of my portfolio.
 - **Frontend → Cloudflare Pages:** root `frontend`, build `npm run build`, output `dist`, `NODE_VERSION=22`, and the variable `VITE_API_URL` = the Render URL (no trailing slash).
 
 ## Credits
+Background removal model: U²-Net (Qin et al., Apache-2.0), small variant (`u2netp`) distributed by the rembg project.
+
 Sample garments in the demo closet (`backend/demo_garments/`) are photographs from The Metropolitan Museum of Art's Open Access collection (CC0), via Wikimedia Commons; the exact files are listed in `backend/demo_garments/manifest.json`.

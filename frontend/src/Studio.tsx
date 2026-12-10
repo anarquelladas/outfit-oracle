@@ -1,0 +1,226 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { Image as KImage, Layer, Stage, Transformer } from 'react-konva'
+import type Konva from 'konva'
+import * as api from './api'
+import type { Garment, Outfit } from './api'
+import { PRESETS, drawBackground } from './backgrounds'
+
+const S = 720 // el collage se dibuja siempre en 720x720; se escala a la pantalla
+const BASE = 330 // lado mayor de una prenda recien puesta
+
+interface Item { uid: number; garment_id: number; x: number; y: number; scale: number; rotation: number; flip_x: boolean }
+interface Bg { kind: 'color' | 'preset'; value: string }
+
+const cache = new Map<string, Promise<HTMLImageElement>>()
+function loadImage(src: string) {
+  if (!cache.has(src)) cache.set(src, new Promise((ok, no) => { const i = new window.Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src }))
+  return cache.get(src)!
+}
+function useImg(src: string) {
+  const [img, setImg] = useState<HTMLImageElement | null>(null)
+  useEffect(() => { let live = true; loadImage(src).then((i) => live && setImg(i)).catch(() => undefined); return () => { live = false } }, [src])
+  return img
+}
+
+function Piece({ item, garment, selected, onSelect, onChange }: { item: Item; garment: Garment; selected: boolean; onSelect: () => void; onChange: (p: Partial<Item>) => void }) {
+  const img = useImg(api.uploadUrl(garment.image))
+  const ref = useRef<Konva.Image>(null)
+  const tr = useRef<Konva.Transformer>(null)
+  useEffect(() => { if (selected && tr.current && ref.current) { tr.current.nodes([ref.current]); tr.current.getLayer()?.batchDraw() } }, [selected, img])
+  if (!img) return null
+  const base = BASE / Math.max(img.width, img.height)
+  const s = base * item.scale
+  return (
+    <>
+      <KImage
+        ref={ref} image={img} x={item.x} y={item.y} width={img.width} height={img.height} offsetX={img.width / 2} offsetY={img.height / 2}
+        scaleX={item.flip_x ? -s : s} scaleY={s} rotation={item.rotation} draggable
+        onMouseDown={onSelect} onTouchStart={onSelect} onClick={onSelect}
+        onDragEnd={(e) => onChange({ x: e.target.x(), y: e.target.y() })}
+        onTransformEnd={() => {
+          const n = ref.current!
+          onChange({ x: n.x(), y: n.y(), rotation: n.rotation(), scale: Math.abs(n.scaleX()) / base, flip_x: n.scaleX() < 0 })
+        }}
+      />
+      {selected && <Transformer ref={tr} keepRatio rotateEnabled enabledAnchors={['top-left', 'top-right', 'bottom-left', 'bottom-right']} anchorSize={12} borderStroke="#e9dfc8" anchorStroke="#e9dfc8" anchorFill="#0e0d0b" rotateAnchorOffset={28} />}
+    </>
+  )
+}
+
+// Colocacion automatica de lo que sugiere el oraculo
+const SLOTS: Record<string, [number, number][]> = {
+  outerwear: [[360, 230]], top: [[360, 235]], dress: [[360, 330]], bottom: [[360, 470]], shoes: [[360, 635]], accessory: [[610, 190], [610, 340], [110, 190], [110, 340]],
+}
+
+export default function Studio({ garments, outfits, editId, onSaved, reload }: { garments: Garment[]; outfits: Outfit[]; editId: number | null; onSaved: () => void; reload: () => void }) {
+  const editing = outfits.find((o) => o.id === editId) ?? null
+  const uid = useRef(1)
+  const [items, setItems] = useState<Item[]>([])
+  const [bg, setBg] = useState<Bg>({ kind: 'preset', value: 'aura-dusk' })
+  const [name, setName] = useState('')
+  const [tags, setTags] = useState('')
+  const [sel, setSel] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const [err, setErr] = useState('')
+  const [occasion, setOccasion] = useState('')
+  const [weather, setWeather] = useState('')
+  const [why, setWhy] = useState('')
+  const stage = useRef<Konva.Stage>(null)
+  const wrap = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState(S)
+  const byId = useMemo(() => new Map(garments.map((g) => [g.id, g])), [garments])
+
+  useEffect(() => {
+    const fit = () => setSize(Math.min(S, Math.max(280, (wrap.current?.clientWidth ?? S))))
+    fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit)
+  }, [])
+
+  // cargar un outfit para editarlo
+  useEffect(() => {
+    if (!editing) return
+    setItems(editing.layout.items.map((i) => ({ ...i, uid: uid.current++ })))
+    setBg(editing.layout.background); setName(editing.name); setTags(editing.tags.join(', ')); setSel(null)
+  }, [editing])
+
+  const canvas = useMemo(() => drawBackground(bg.kind, bg.value, S, S), [bg])
+  const thumbs = useMemo(() => PRESETS.map((p) => ({ ...p, url: drawBackground('preset', p.id, 64, 64).toDataURL() })), [])
+
+  const patch = useCallback((id: number, p: Partial<Item>) => setItems((a) => a.map((i) => (i.uid === id ? { ...i, ...p } : i))), [])
+  const add = (g: Garment, at?: [number, number]) => {
+    const n = uid.current++
+    setItems((a) => [...a, { uid: n, garment_id: g.id, x: at?.[0] ?? S / 2 + (Math.random() - 0.5) * 120, y: at?.[1] ?? S / 2 + (Math.random() - 0.5) * 120, scale: 1, rotation: 0, flip_x: false }])
+    setSel(n)
+  }
+  const remove = useCallback(() => { setItems((a) => a.filter((i) => i.uid !== sel)); setSel(null) }, [sel])
+  const move = (to: 'front' | 'back' | 'up' | 'down') => setItems((a) => {
+    const i = a.findIndex((x) => x.uid === sel); if (i < 0) return a
+    const b = [...a]; const [it] = b.splice(i, 1)
+    const j = to === 'front' ? b.length : to === 'back' ? 0 : to === 'up' ? Math.min(b.length, i + 1) : Math.max(0, i - 1)
+    b.splice(j, 0, it); return b
+  })
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).matches('input, textarea, select')) return
+      if (sel !== null && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); remove() }
+      if (e.key === 'Escape') setSel(null)
+    }
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key)
+  }, [sel, remove])
+
+  const onDrop = (e: DragEvent) => {
+    e.preventDefault()
+    const g = byId.get(Number(e.dataTransfer.getData('text/garment')))
+    if (!g || !wrap.current) return
+    const r = wrap.current.getBoundingClientRect(); const k = S / size
+    add(g, [(e.clientX - r.left) * k, (e.clientY - r.top) * k])
+  }
+
+  const clear = () => { setItems([]); setSel(null); setName(''); setTags(''); setWhy(''); setMsg('') }
+  const flat = async () => { setSel(null); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))) }
+
+  const save = async () => {
+    setBusy(true); setErr(''); setMsg('')
+    try {
+      const payload = { name, tags: tags.split(',').map((t) => t.trim()).filter(Boolean), layout: { background: bg, items: items.map(({ uid: _u, ...i }) => i) } }
+      const o = editing ? await api.updateOutfit(editing.id, payload) : await api.createOutfit(payload)
+      await flat()
+      const blob = await new Promise<Blob | null>((r) => stage.current!.toBlob({ pixelRatio: 1.5, mimeType: 'image/png', callback: r }))
+      if (blob) await api.uploadPreview(o.id, blob)
+      reload(); onSaved()
+    } catch (e) { setErr(e instanceof Error ? e.message : 'Could not save') } finally { setBusy(false) }
+  }
+  const download = async () => {
+    await flat()
+    const a = document.createElement('a'); a.download = `${name || 'outfit'}.png`; a.href = stage.current!.toDataURL({ pixelRatio: 2 }); a.click()
+  }
+  const ask = async () => {
+    setBusy(true); setErr('')
+    try {
+      const s = await api.suggest(occasion, weather); setWhy(s.reasoning)
+      const used: Record<string, number> = {}; const next: Item[] = []
+      for (const id of s.garment_ids) {
+        const g = byId.get(id); if (!g) continue
+        const slots = SLOTS[g.category] ?? SLOTS.accessory; const k = used[g.category] ?? 0; used[g.category] = k + 1
+        const [x, y] = slots[k % slots.length]
+        next.push({ uid: uid.current++, garment_id: id, x, y, scale: 1, rotation: 0, flip_x: false })
+      }
+      setItems(next); setSel(null)
+    } catch (e) { setErr(e instanceof Error ? e.message : 'The oracle is silent') } finally { setBusy(false) }
+  }
+
+  const selected = items.find((i) => i.uid === sel)
+
+  return (
+    <section className="studio">
+      <div className="stage-col">
+        <div ref={wrap} className="stage-wrap" style={{ height: size }} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+          <Stage ref={stage} width={size} height={size} scaleX={size / S} scaleY={size / S} onMouseDown={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }} onTouchStart={(e) => { if (e.target === e.target.getStage() || e.target.name() === 'bg') setSel(null) }}>
+            <Layer>
+              <KImage name="bg" image={canvas} width={S} height={S} />
+              {items.map((it) => { const g = byId.get(it.garment_id); return g ? <Piece key={it.uid} item={it} garment={g} selected={sel === it.uid} onSelect={() => setSel(it.uid)} onChange={(p) => patch(it.uid, p)} /> : null })}
+            </Layer>
+          </Stage>
+          {items.length === 0 && <p className="empty-hint caps">drag pieces here, or tap them below</p>}
+        </div>
+        <div className="toolbar" role="toolbar" aria-label="Selected piece">
+          <button disabled={!selected} onClick={() => move('front')}>to front</button>
+          <button disabled={!selected} onClick={() => move('up')}>forward</button>
+          <button disabled={!selected} onClick={() => move('down')}>back</button>
+          <button disabled={!selected} onClick={() => move('back')}>to back</button>
+          <button disabled={!selected} onClick={() => selected && patch(selected.uid, { flip_x: !selected.flip_x })}>flip</button>
+          <button disabled={!selected} onClick={remove}>remove</button>
+        </div>
+        <p className="small">Drag to move · corners to resize · round handle to rotate · Delete removes the selected piece.</p>
+      </div>
+
+      <aside className="side-col">
+        <div className="panel">
+          <h2>Background</h2>
+          <div className="swatches">
+            {thumbs.map((t) => <button key={t.id} className={`swatch ${bg.kind === 'preset' && bg.value === t.id ? 'on' : ''}`} style={{ backgroundImage: `url(${t.url})` }} title={t.label} aria-label={t.label} aria-pressed={bg.kind === 'preset' && bg.value === t.id} onClick={() => setBg({ kind: 'preset', value: t.id })} />)}
+            <label className="swatch color" title="Pick any colour"><input type="color" value={bg.kind === 'color' ? bg.value : '#171511'} onChange={(e) => setBg({ kind: 'color', value: e.target.value })} aria-label="Custom background colour" /></label>
+          </div>
+        </div>
+
+        <div className="panel">
+          <h2>Closet</h2>
+          {garments.length === 0 && <p className="small">Add garments in the Closet tab first.</p>}
+          <ul className="tray">
+            {garments.map((g) => (
+              <li key={g.id}>
+                <button draggable onDragStart={(e) => e.dataTransfer.setData('text/garment', String(g.id))} onClick={() => add(g)} aria-label={`Add ${g.color} ${g.category} to the collage`}>
+                  <img src={api.uploadUrl(g.image)} alt="" draggable={false} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="panel">
+          <h2>The oracle</h2>
+          <div className="row">
+            <label>Occasion<input value={occasion} onChange={(e) => setOccasion(e.target.value)} placeholder="dinner, interview…" /></label>
+            <label>Weather<input value={weather} onChange={(e) => setWeather(e.target.value)} placeholder="rainy, 12°C" /></label>
+          </div>
+          <button disabled={busy || occasion.trim().length < 2} onClick={ask}>Compose it for me</button>
+          {why && <p className="why">“{why}”</p>}
+        </div>
+
+        <div className="panel">
+          <h2>{editing ? 'Edit look' : 'Save look'}</h2>
+          <label>Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label>Tags<input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="goth, party, winter" /></label>
+          {err && <p className="error" role="alert">{err}</p>}
+          {msg && <p className="small">{msg}</p>}
+          <div className="row">
+            <button disabled={busy || items.length === 0} onClick={save}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Save look'}</button>
+            <button disabled={items.length === 0} onClick={download}>PNG ↓</button>
+            <button className="link" onClick={clear}>Clear</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  )
+}

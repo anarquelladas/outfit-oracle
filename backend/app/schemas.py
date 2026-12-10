@@ -1,6 +1,7 @@
+import json
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class RegisterIn(BaseModel):
@@ -38,10 +39,30 @@ class GarmentUpdate(BaseModel):
     style: str | None = Field(default=None, max_length=100)
 
 
+class LayoutItem(BaseModel):
+    garment_id: int
+    x: float
+    y: float
+    scale: float = Field(default=1, gt=0, le=20)
+    rotation: float = 0
+    flip_x: bool = False
+
+
+class Background(BaseModel):
+    kind: str = Field(default="color", pattern=r"^(color|preset)$")
+    value: str = Field(default="#171511", max_length=60)
+
+
+class Layout(BaseModel):
+    background: Background = Background()
+    items: list[LayoutItem] = Field(default_factory=list, max_length=40)  # el orden es el de capas: el ultimo queda encima
+
+
 class OutfitIn(BaseModel):
     name: str = Field(default="", max_length=100)
     note: str = ""
-    garment_ids: list[int] = Field(default_factory=list, max_length=20)
+    tags: list[str] = Field(default_factory=list, max_length=10)
+    layout: Layout = Layout()
 
 
 class OutfitOut(BaseModel):
@@ -49,7 +70,20 @@ class OutfitOut(BaseModel):
     id: int
     name: str
     note: str
+    tags: list[str]
+    layout: Layout
+    preview: str
     garments: list[GarmentOut]
+
+    @field_validator("tags", mode="before")
+    @classmethod
+    def _split_tags(cls, v):
+        return [t for t in v.split(",") if t] if isinstance(v, str) else v
+
+    @field_validator("layout", mode="before")
+    @classmethod
+    def _parse_layout(cls, v):
+        return json.loads(v or "{}") if isinstance(v, str) else v
 
 
 class EventIn(BaseModel):

@@ -4,6 +4,7 @@ from .conftest import make_user, png
 
 
 def upload(client, h, **form):
+    form.setdefault("cutout", "false")  # el recorte tarda: solo se prueba en su propio test
     return client.post("/api/garments", headers=h, files={"file": ("a.png", png(), "image/png")}, data=form)
 
 
@@ -37,16 +38,48 @@ def test_rejects_non_image(client):
     assert r.status_code == 400
 
 
-def test_outfit_and_event_flow(client):
+def layout(*ids):
+    return {"background": {"kind": "color", "value": "#222222"}, "items": [{"garment_id": i, "x": 10 * i, "y": 20, "scale": 1.5, "rotation": 12} for i in ids]}
+
+
+def test_outfit_collage_and_event_flow(client):
     a, b = make_user(client, "ann"), make_user(client, "bob")
     g1, g2 = (upload(client, a, category=c).json()["id"] for c in ("top", "shoes"))
-    o = client.post("/api/outfits", headers=a, json={"name": "Night", "garment_ids": [g1, g2]})
-    assert o.status_code == 201 and len(o.json()["garments"]) == 2
-    foreign = client.post("/api/outfits", headers=b, json={"garment_ids": [g1]})
+    o = client.post("/api/outfits", headers=a, json={"name": "Night", "tags": ["goth", "party"], "layout": layout(g1, g2)})
+    assert o.status_code == 201
+    body = o.json()
+    assert len(body["garments"]) == 2 and body["tags"] == ["goth", "party"]
+    assert body["layout"]["items"][1]["rotation"] == 12 and body["layout"]["background"]["value"] == "#222222"
+    # editar: quitar una prenda y cambiar el fondo
+    edited = client.put(f"/api/outfits/{body['id']}", headers=a, json={"name": "Night", "layout": {**layout(g1), "background": {"kind": "preset", "value": "aura-rose"}}})
+    assert len(edited.json()["garments"]) == 1 and edited.json()["layout"]["background"]["kind"] == "preset"
+    # la imagen aplanada
+    prev = client.post(f"/api/outfits/{body['id']}/preview", headers=a, files={"file": ("p.png", png(), "image/png")})
+    assert prev.json()["preview"].endswith(".webp")
+    assert client.post(f"/api/outfits/{body['id']}/preview", headers=b, files={"file": ("p.png", png(), "image/png")}).status_code == 404
+    foreign = client.post("/api/outfits", headers=b, json={"layout": layout(g1)})
     assert foreign.status_code == 422
-    ev = client.post("/api/events", headers=a, json={"title": "Dinner", "day": "2026-12-24", "outfit_id": o.json()["id"]})
+    assert client.post("/api/outfits", headers=a, json={"layout": {"items": [{"garment_id": g1, "x": 0, "y": 0, "scale": -3}]}}).status_code == 422
+    ev = client.post("/api/events", headers=a, json={"title": "Dinner", "day": "2026-12-24", "outfit_id": body["id"]})
     assert ev.status_code == 201
-    assert client.post("/api/events", headers=b, json={"title": "x", "day": "2026-12-24", "outfit_id": o.json()["id"]}).status_code == 404
+    assert client.post("/api/events", headers=b, json={"title": "x", "day": "2026-12-24", "outfit_id": body["id"]}).status_code == 404
+
+
+def test_background_removal_makes_the_background_transparent(client):
+    import io
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (300, 300), "white")
+    ImageDraw.Draw(im).ellipse([70, 50, 230, 250], fill=(150, 20, 40))
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    a = make_user(client)
+    g = client.post("/api/garments", headers=a, files={"file": ("a.png", buf.getvalue(), "image/png")}).json()
+    from app.config import settings
+
+    out = Image.open(f"{settings.upload_dir}/{g['image']}")
+    assert out.mode == "RGBA" and out.getpixel((2, 2))[3] < 60 and out.getpixel((out.width // 2, out.height // 2))[3] > 200
+    assert out.width < 300 and out.height < 300  # recortada al contenido
 
 
 def test_ai_suggest_filters_invented_ids(client):
