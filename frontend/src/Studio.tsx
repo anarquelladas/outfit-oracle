@@ -47,6 +47,10 @@ function Piece({ item, garment, selected, onSelect, onChange }: { item: Item; ga
   )
 }
 
+// Tamano inicial segun la categoria: un anillo no debe entrar tan grande como un vestido
+const START: Record<string, number> = { dress: 1.15, top: 0.8, bottom: 0.95, outerwear: 1, shoes: 0.7, accessory: 0.5 }
+const startScale = (g: Garment) => START[g.category] ?? 0.9
+
 // Colocacion automatica de lo que sugiere el oraculo
 const SLOTS: Record<string, [number, number][]> = {
   outerwear: [[360, 230]], top: [[360, 235]], dress: [[360, 330]], bottom: [[360, 470]], shoes: [[360, 635]], accessory: [[610, 190], [610, 340], [110, 190], [110, 340]],
@@ -89,7 +93,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
   const patch = useCallback((id: number, p: Partial<Item>) => setItems((a) => a.map((i) => (i.uid === id ? { ...i, ...p } : i))), [])
   const add = (g: Garment, at?: [number, number]) => {
     const n = uid.current++
-    setItems((a) => [...a, { uid: n, garment_id: g.id, x: at?.[0] ?? S / 2 + (Math.random() - 0.5) * 120, y: at?.[1] ?? S / 2 + (Math.random() - 0.5) * 120, scale: 1, rotation: 0, flip_x: false }])
+    setItems((a) => [...a, { uid: n, garment_id: g.id, x: at?.[0] ?? S / 2 + (Math.random() - 0.5) * 120, y: at?.[1] ?? S / 2 + (Math.random() - 0.5) * 120, scale: startScale(g), rotation: 0, flip_x: false }])
     setSel(n)
   }
   const remove = useCallback(() => { setItems((a) => a.filter((i) => i.uid !== sel)); setSel(null) }, [sel])
@@ -144,7 +148,7 @@ export default function Studio({ garments, outfits, editId, onSaved, reload }: {
         const g = byId.get(id); if (!g) continue
         const slots = SLOTS[g.category] ?? SLOTS.accessory; const k = used[g.category] ?? 0; used[g.category] = k + 1
         const [x, y] = slots[k % slots.length]
-        next.push({ uid: uid.current++, garment_id: id, x, y, scale: 1, rotation: 0, flip_x: false })
+        next.push({ uid: uid.current++, garment_id: id, x, y, scale: startScale(g), rotation: 0, flip_x: false })
       }
       setItems(next); setSel(null)
     } catch (e) { setErr(e instanceof Error ? e.message : 'The oracle is silent') } finally { setBusy(false) }
