@@ -136,13 +136,17 @@ main { padding-top: .6rem; }
 .tray button:hover img { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 6px 9px rgba(0,0,0,.7)); }
 .tray button:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-/* estudio sin scroll: el armario se ajusta al alto de la ventana */
-.studio { grid-template-columns: minmax(0, min(720px, calc((100vh - 140px) * 0.6294))) minmax(0, 520px); justify-content: start; gap: 2rem; }
-.mini-bar { display: flex; gap: .5rem; margin-bottom: .6rem; }
-.mini { padding: .15rem .8rem; font-size: .9rem; }
+/* estudio sin scroll: armario (50%) y cajon (50%), el armario se ajusta al alto de la ventana */
+header.compact { padding-top: .6rem; padding-bottom: .2rem; }
+header.compact h1 { font-size: 1.9rem; }
+main.wide { max-width: 1400px; padding-bottom: .5rem; }
+.studio { --avail: calc(100vh - 92px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center; justify-items: center; min-height: var(--avail); }
+.stage-col { width: 100%; display: grid; justify-items: center; }
+.side-col { width: 100%; max-width: 760px; }
+.mini-bar, .mini { display: none; }
 
 /* armario pintado (Kleiderschrank Oberjettingen, dominio publico): el borde queda fijo y solo se abren las puertas */
-.wardrobe { position: relative; width: 100%; aspect-ratio: 944 / 1500; filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
+.wardrobe { position: relative; width: min(100%, calc(var(--avail) * 0.6294)); aspect-ratio: 944 / 1500; filter: drop-shadow(0 18px 30px rgba(0,0,0,.6)); }
 .stage-slot { position: absolute; left: 13.27%; top: 31%; width: 71.03%; height: 44.71%; background: #0b0908; }
 .wardrobe .stage-wrap { max-width: none; width: 100%; border: 0; box-shadow: none; }
 .wardrobe-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; user-select: none; }
@@ -165,15 +169,16 @@ main { padding-top: .6rem; }
 .drawer { position: relative; container-type: inline-size; filter: drop-shadow(0 14px 22px rgba(0,0,0,.6)); }
 .drawer > img { display: block; width: 100%; height: auto; user-select: none; }
 .drawer-floor { position: absolute; left: 12%; top: 18%; width: 72%; height: 56%; overflow: hidden; }
+.drawer .tray { scrollbar-width: thin; scrollbar-color: #8a7a60 transparent; }
 .drawer .tray { max-height: 100%; height: 100%; align-content: center; gap: 1.2cqw 1.6cqw; padding: .4cqw; overflow-y: auto; }
-.drawer .tray li { --h: 7cqw; }
-.drawer .tray li[data-cat='dress'] { --h: 12.5cqw; }
-.drawer .tray li[data-cat='outerwear'] { --h: 11cqw; }
-.drawer .tray li[data-cat='bottom'] { --h: 10cqw; }
-.drawer .tray li[data-cat='top'] { --h: 8.5cqw; }
-.drawer .tray li[data-cat='shoes'] { --h: 5.2cqw; }
-.drawer .tray li[data-cat='accessory'] { --h: 4cqw; }
-.drawer .tray button img { max-width: 24cqw; }
+.drawer .tray li { --h: 10.5cqw; }
+.drawer .tray li[data-cat='dress'] { --h: 19cqw; }
+.drawer .tray li[data-cat='outerwear'] { --h: 17cqw; }
+.drawer .tray li[data-cat='bottom'] { --h: 15cqw; }
+.drawer .tray li[data-cat='top'] { --h: 12.5cqw; }
+.drawer .tray li[data-cat='shoes'] { --h: 8cqw; }
+.drawer .tray li[data-cat='accessory'] { --h: 6.5cqw; }
+.drawer .tray button img { max-width: 30cqw; }
 
 /* modales de los botoncitos */
 .modal-back { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0,0,0,.65); padding: 1rem; }
@@ -182,7 +187,12 @@ main { padding-top: .6rem; }
 .modal-head h2 { margin: 0; }
 .modal .swatch { width: 52px; height: 52px; }
 
-@media (max-width: 960px) { .studio { grid-template-columns: minmax(0, 1fr); } }
+/* modo ampliado: el lienzo sale del armario y ocupa su mitad, a la altura de la ventana */
+.studio.big .wardrobe { aspect-ratio: 1; width: min(100%, var(--avail)); filter: none; }
+.studio.big .stage-slot { inset: 0; width: 100%; height: 100%; box-shadow: 0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.6); }
+.studio.big .wardrobe-frame, .studio.big .doors { display: none; }
+.empty-hint { font-size: clamp(.7rem, 2.4vw, .95rem); padding: 0 .6rem; }
+@media (max-width: 960px) { .studio { grid-template-columns: minmax(0, 1fr); min-height: 0; --avail: calc(100vh - 120px); } }
 
 /* iconos dentro del lienzo (arriba a la derecha) y barrita por prenda: solo el dibujo, sin cajas */
 .canvas-tools { position: absolute; top: 10px; right: 12px; z-index: 1; display: flex; gap: 14px; align-items: center; }
@@ -190,5 +200,6 @@ main { padding-top: .6rem; }
 .icon-btn { all: unset; box-sizing: border-box; display: inline-flex; cursor: pointer; color: var(--ink); opacity: .78; filter: drop-shadow(0 1px 3px #000); transition: opacity .15s, transform .15s; }
 .icon-btn svg { width: 24px; height: 24px; display: block; }
 .icon-btn.sm svg { width: 20px; height: 20px; }
+@media (pointer: coarse) { .icon-btn.sm svg { width: 28px; height: 28px; } }
 .icon-btn:hover:not(:disabled), .icon-btn:focus-visible { opacity: 1; transform: scale(1.12); }
 .icon-btn:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }

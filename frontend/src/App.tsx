@@ -70,7 +70,7 @@ export default function App() {
     <>
       <div className="sky" aria-hidden="true" />
       <Waking />
-      <header>
+      <header className={tab === 'studio' && auth ? 'compact' : ''}>
         <h1>Outfit Oracle</h1>
         {auth && (
           <nav aria-label="Sections">
