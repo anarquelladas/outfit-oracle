@@ -232,8 +232,7 @@ main.wide { max-width: 1400px; padding-bottom: 2rem; }
 .studio { overflow-x: clip; }
 
 /* ---- southern gothic ---- */
-.panel { position: relative; background: rgba(14, 13, 11, .78); padding: 2.1rem 1.7rem 1.4rem; }
-.panel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 17px; background: url('/gothic/lace-strip.webp') left top / auto 100% repeat-x; opacity: .5; pointer-events: none; }
+.panel { position: relative; background: rgba(14, 13, 11, .78); padding: 1.4rem 1.7rem; }
 .welcome { position: relative; }
 .crucifix { display: block; width: 74px; margin: 0 auto .5rem; opacity: .85; }
 .horizon { display: none; position: fixed; z-index: -1; left: 2vw; bottom: 0; width: min(640px, calc((100vw - 380px) / 2 - 3vw)); height: auto; opacity: .55; pointer-events: none; }
