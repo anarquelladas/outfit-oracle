@@ -2,7 +2,7 @@
 (dominio publico): "Kleiderschrank Oberjettingen.jpg" (descargada a 1920 px) o "Linzer Reiterkasten 1793 OeMV.jpg" (2000 px).
 - doors: las dos hojas de la puerta (cuadrado 1005x1005)
 - frame: el borde del armario alrededor de las puertas (hueco transparente), que se queda fijo
-Uso: python tools/make_wardrobe.py ober_big.jpg frontend/public [oberjettingen|linz]"""
+Uso: python tools/make_wardrobe.py ober_big.jpg frontend/public [oberjettingen|linz|catalan]  (catalan: la foto 'Armari de les 5 claus.jpg', Generalitat de Catalunya; recorta la silueta con GrabCut)"""
 import sys
 from PIL import Image, ImageEnhance
 
@@ -15,6 +15,28 @@ PRESETS = {
     'oberjettingen': dict(box=(445, 1450, 290, 1295), side=55, top=40, bot=40, top_y=250, bot_y=1620, sat=0.8, bri=0.94),
     'linz': dict(box=(340, 1655, 400, 1715), side=70, top=60, bot=60, top_y=340, bot_y=2040, sat=0.95, bri=0.92),
 }
+
+if kind == 'catalan':
+    import numpy as np, cv2
+    BOX, HOLE = (190, 100, 1260, 1800), (332, 627, 760)  # silueta; hueco cuadrado (x, y, lado) sobre las puertas, dejando columnas a los lados
+    im = Image.open(src).convert('RGB')
+    crop = np.array(im.crop(BOX))
+    k = 900 / max(crop.shape[:2]); small = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    h, w = small.shape[:2]; m = int(min(h, w) * 0.02); mask = np.zeros((h, w), np.uint8)
+    cv2.grabCut(small, mask, (m, m, w - 2 * m, h - 2 * m), np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_RECT)
+    fg = np.where((mask == 1) | (mask == 3), 255, 0).astype(np.uint8)
+    fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    cs, _ = cv2.findContours(fg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    fg = np.zeros_like(fg); cv2.drawContours(fg, [max(cs, key=cv2.contourArea)], -1, 255, -1)
+    alpha = cv2.resize(cv2.GaussianBlur(fg, (5, 5), 0), (crop.shape[1], crop.shape[0]), interpolation=cv2.INTER_LINEAR)
+    hx, hy, hs = HOLE
+    doors = im.crop((hx, hy, hx + hs, hy + hs)); doors.save(f'{out}/wardrobe-doors.webp', quality=86)
+    alpha[hy - BOX[1]:hy - BOX[1] + hs, hx - BOX[0]:hx - BOX[0] + hs] = 0
+    frame = im.crop(BOX).convert('RGBA'); frame.putalpha(Image.fromarray(alpha))
+    r = 1500 / frame.height; frame = frame.resize((round(frame.width * r), 1500), Image.LANCZOS); frame.save(f'{out}/wardrobe-frame.webp', quality=88)
+    W, H = BOX[2] - BOX[0], BOX[3] - BOX[1]
+    print('frame', frame.size, 'aspect', round(W / H, 4), 'slot %', round((hx - BOX[0]) / W * 100, 2), round((hy - BOX[1]) / H * 100, 2), round(hs / W * 100, 2), round(hs / H * 100, 2))
+    sys.exit()
 P = PRESETS[kind]
 
 def tone(i):  # un poco mas apagado, mas de armario antiguo
