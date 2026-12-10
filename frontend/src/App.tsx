@@ -60,7 +60,7 @@ function Closet({ garments, reload }: { garments: Garment[]; reload: () => void 
     <section>
       <form className="panel row" onSubmit={add}>
         <label>Photo<input name="file" type="file" accept="image/*" required /></label>
-        <label>Category<input name="category" placeholder="leave empty: the oracle will guess" /></label>
+        <label>Category<input name="category" placeholder="the oracle will guess" /></label>
         <label>Brand<input name="brand" /></label>
         <button disabled={busy}>{busy ? 'Reading the cloth…' : 'Add to closet'}</button>
       </form>
