@@ -1,8 +1,8 @@
-@font-face { font-family: 'Billa Mount'; src: url('/fonts/billa-mount.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Sacra Script'; src: url('/fonts/sacra-script.woff2') format('woff2'), url('/fonts/sacra-script.otf') format('opentype'); font-display: swap; }
 :root {
   --bg: #0e0d0b; --bg-2: #171511; --ink: #e9dfc8; --ink-dim: #a69c86;
   --line: rgba(233, 223, 200, .22); --blood: #6e1420; --blood-hi: #9a2133;
-  --logo: 'Billa Mount', 'Ballet', cursive;
+  --logo: 'Sacra Script', 'Ballet', cursive;
   --serif: 'Cormorant Garamond', Georgia, serif; --caps: 'Cormorant SC', 'Cormorant Garamond', serif;
 }
 * { box-sizing: border-box; }
